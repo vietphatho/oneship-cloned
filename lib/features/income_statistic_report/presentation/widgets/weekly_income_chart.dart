@@ -1,0 +1,140 @@
+import 'dart:math';
+
+import 'package:oneship_mobile/core/base/base_import_components.dart';
+import 'package:oneship_mobile/core/base/components/custom_tooltip.dart';
+import 'package:oneship_mobile/core/constants/constant.dart';
+import 'package:oneship_mobile/core/utils/string_utils.dart';
+import 'package:oneship_mobile/di/injection_container.dart';
+import 'package:oneship_mobile/features/income_statistic_report/data/models/response/weekly_statistics_report_response.dart';
+import 'package:oneship_mobile/features/income_statistic_report/presentation/bloc/statistic_report_bloc.dart';
+import 'package:oneship_mobile/features/income_statistic_report/presentation/widgets/statistic_chart_column.dart';
+
+class WeeklyIncomeChart extends StatefulWidget {
+  const WeeklyIncomeChart({super.key});
+
+  @override
+  State<WeeklyIncomeChart> createState() => _WeeklyIncomeChartState();
+}
+
+class _WeeklyIncomeChartState extends State<WeeklyIncomeChart> {
+  final StatisticReportBloc _statisticReportBloc = getIt.get();
+  final double _heighChartArea = 200;
+
+  @override
+  Widget build(BuildContext context) {
+    final List<DailyStatisticsDataInWeek> data =
+        _statisticReportBloc.weeklyReport?.summary?.dailyData ?? [];
+
+    final int maxIncome =
+        data.isEmpty
+            ? 0
+            : data.map((e) => e.income ?? 0).reduce((a, b) => max(a, b));
+
+    return CustomCard(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppDimensions.xSmallSpacing,
+        vertical: AppDimensions.smallSpacing,
+      ),
+      child: SizedBox(
+        height: _heighChartArea,
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            if (data.isEmpty) {
+              return const Center(child: CustomText(text: "-"));
+            }
+
+            // visual config
+            const double maxBarWidth = 40.0;
+            const double interItemSpacing = 12.0;
+            const double topLabelHeight = 20.0;
+            const double bottomLabelHeight = 20.0;
+            final double availableHeight = (constraints.maxHeight -
+                    topLabelHeight -
+                    bottomLabelHeight)
+                .clamp(20.0, double.infinity);
+
+            final double totalSpacing = (data.length - 1) * interItemSpacing;
+            final double computedWidth =
+                (constraints.maxWidth - totalSpacing) / data.length;
+            final double barWidth = min(maxBarWidth, computedWidth);
+
+            final double requiredWidth =
+                data.length * barWidth + (data.length - 1) * interItemSpacing;
+            final Widget content = Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                for (var e in data) ...[
+                  StatisticChartColumn(
+                    topLabel:
+                        (e.income ?? 0) > 0 ? (e.income ?? 0).toString() : null,
+                    barHeight:
+                        maxIncome > 0
+                            ? ((e.income ?? 0) / maxIncome) * availableHeight
+                            : 0.0,
+                    bottomAxisLabel: e.weekdayShortName,
+                    onTap: (key) {
+                      CustomTooltip.show(
+                        context: context,
+                        key: key,
+                        child: StatisticsDataTooltip(
+                          title: DateFormat(
+                            Constant.defaultDateFormat,
+                          ).format(e.date ?? DateTime.now()),
+                          data:
+                              "${"income".tr()}:"
+                              " ${StringUtils.formatShortCurrency(e.income ?? 0)}",
+                        ),
+                      );
+                    },
+                  ),
+                  if (e != data.last) const SizedBox(width: interItemSpacing),
+                ],
+              ],
+            );
+
+            return requiredWidth > constraints.maxWidth
+                ? SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  child: SizedBox(width: requiredWidth, child: content),
+                )
+                : Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                  child: content,
+                );
+          },
+        ),
+      ),
+    );
+  }
+}
+
+class StatisticsDataTooltip extends StatelessWidget {
+  const StatisticsDataTooltip({
+    super.key,
+    required this.title,
+    required this.data,
+  });
+
+  final String title;
+  final String data;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        CustomText(
+          text: title,
+          textStyle: AppTextStyles.bodyMedium,
+          color: AppColors.neutral3,
+        ),
+        CustomText(
+          text: data,
+          textStyle: AppTextStyles.titleMedium,
+          color: AppColors.neutral3,
+        ),
+      ],
+    );
+  }
+}

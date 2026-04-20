@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "154106530267",
+    "project_id": "oneship-478004",
+    "storage_bucket": "oneship-478004.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:154106530267:android:bce083a07857706b533ffe",
+        "android_client_info": {
+          "package_name": "com.onexway.oneship.driver"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDP7oW479kJ_su6jbmFR0JYB3hq_xAmU5o"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:154106530267:android:05699ba3563aa240533ffe",
+        "android_client_info": {
+          "package_name": "com.onexway.oneship.driver.dev"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDP7oW479kJ_su6jbmFR0JYB3hq_xAmU5o"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

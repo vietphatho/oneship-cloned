@@ -1,0 +1,96 @@
+{
+  "data": [
+    {
+      "title_key": "Câu hỏi thường gặp",
+      "data": [
+        {
+          "title_key": "Tôi quên mật khẩu, làm sao để lấy lại?",
+          "id": "question_01_01"
+        },
+        {
+          "title_key": "Tôi có thể đổi số điện thoại đăng ký không?",
+          "id": "question_01_02"
+        },
+        {
+          "title_key": "Tại sao tôi không thể đăng nhập vào ứng dụng?",
+          "id": "question_01_03"
+        },
+        {
+          "title_key": "Tôi muốn tạm dừng hoạt động, có cần thông báo không?",
+          "id": "question_01_04"
+        },
+        {
+          "title_key": "Tôi quên mật khẩu, làm sao để lấy lại?",
+          "id": "question_01_05"
+        }
+      ]
+    },
+    {
+      "title_key": "Nhận & Giao đơn hàng",
+      "data": [
+        {
+          "title_key": "Làm thế nào để nhận đơn hàng mới?",
+          "id": "question_02_01"
+        },
+        {
+          "title_key": "Tôi có thể huỷ đơn sau khi đã nhận không?",
+          "id": "question_02_02"
+        },
+        {
+          "title_key": "Nếu khách hàng không nghe máy hoặc không nhận hàng thì phải làm sao?",
+          "id": "question_02_03"
+        },
+        {
+          "title_key": "Tôi bị trễ giờ giao hàng thì có bị phạt không?",
+          "id": "question_02_04"
+        },
+        {
+          "title_key": "Tôi có thể chọn khu vực giao hàng ưa thích không?",
+          "id": "question_02_05"
+        }
+      ]
+    },
+    {
+      "title_key": "Thanh toán & Thu nhập",
+      "data": [
+        {
+          "title_key": "Khi nào tôi được thanh toán thu nhập?",
+          "id": "question_03_01"
+        },
+        {
+          "title_key": "Tôi có thể rút tiền về tài khoản ngân hàng nào?",
+          "id": "question_03_02"
+        },
+        {
+          "title_key": "Tôi cần bao nhiêu đơn để đạt thưởng tuần/tháng?",
+          "id": "question_03_03"
+        },
+        {
+          "title_key": "Tôi không nhận được tiền thưởng, phải làm sao?",
+          "id": "question_03_04"
+        },
+        {
+          "title_key": "Ứng dụng tính phí dịch vụ hoặc hoa hồng như thế nào?",
+          "id": "question_03_05"
+        }
+      ]
+    },
+    {
+      "title_key": "Ứng dụng & Hỗ trợ kỹ thuật",
+      "data": [
+        {
+          "title_key": "Ứng dụng bị lỗi không hiện đơn, tôi phải làm gì?",
+          "id": "question_04_01"
+        },
+        {
+          "title_key": "Tôi không bật được định vị GPS, có nhận đơn được không?",
+          "id": "question_04_02"
+        },
+        {
+          "title_key": "Làm sao để cập nhật phiên bản mới nhất của ứng dụng?",
+          "id": "question_04_03"
+        }
+      ]
+    }
+  ]
+}
