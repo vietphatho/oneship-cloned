@@ -96,6 +96,8 @@ class FunctionUtils {
   }
 
   static void handleAfterLogOut() {
+    final HomeBloc homeBloc = getIt.get();
+    homeBloc.stopCompass();
     getIt<UserManager>().clearUser();
     getIt<DeliveryBloc>().close();
     getIt<HomeBloc>().close();

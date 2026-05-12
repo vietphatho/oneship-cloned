@@ -189,61 +189,61 @@ enum TrackingMode { idle, navigation }
 extension TrackingModeX on TrackingMode {
   static final _mapAndroidLocationSettings = {
     TrackingMode.navigation: AndroidSettings(
-      accuracy: LocationAccuracy.bestForNavigation,
-      intervalDuration: const Duration(seconds: 1),
-      // distanceFilter: 1,
+      accuracy: LocationAccuracy.high,
+      intervalDuration: const Duration(seconds: 2),
+      distanceFilter: 5,
     ),
     TrackingMode.idle: AndroidSettings(
-      accuracy: LocationAccuracy.medium,
-      intervalDuration: const Duration(seconds: 10),
-      distanceFilter: 10,
+      accuracy: LocationAccuracy.low,
+      intervalDuration: const Duration(seconds: 15),
+      distanceFilter: 15,
     ),
   };
 
   static final _mapAppleLocationSettings = {
     TrackingMode.navigation: AppleSettings(
-      accuracy: LocationAccuracy.bestForNavigation,
-      // distanceFilter: 1,
+      accuracy: LocationAccuracy.high,
+      distanceFilter: 5,
       pauseLocationUpdatesAutomatically: false,
       activityType: ActivityType.automotiveNavigation,
       showBackgroundLocationIndicator: true,
     ),
     TrackingMode.idle: AppleSettings(
-      accuracy: LocationAccuracy.medium,
-      distanceFilter: 10,
-      pauseLocationUpdatesAutomatically: false,
-      activityType: ActivityType.automotiveNavigation,
+      accuracy: LocationAccuracy.low,
+      distanceFilter: 15,
+      pauseLocationUpdatesAutomatically: true,
+      activityType: ActivityType.otherNavigation,
       showBackgroundLocationIndicator: true,
     ),
   };
 
   static final _mapAndroidBackgroundLocationSettings = {
     TrackingMode.navigation: AndroidSettings(
-      accuracy: LocationAccuracy.bestForNavigation,
-      intervalDuration: const Duration(seconds: 1),
-      // distanceFilter: 1,
+      accuracy: LocationAccuracy.medium,
+      intervalDuration: const Duration(seconds: 15),
+      distanceFilter: 25,
     ),
     TrackingMode.idle: AndroidSettings(
-      accuracy: LocationAccuracy.medium,
-      intervalDuration: const Duration(seconds: 10),
-      distanceFilter: 10,
+      accuracy: LocationAccuracy.low,
+      intervalDuration: const Duration(seconds: 20),
+      distanceFilter: 35,
     ),
   };
 
   static final _mapAppleBackgroundLocationSettings = {
     TrackingMode.navigation: AppleSettings(
-      accuracy: LocationAccuracy.bestForNavigation,
-      // distanceFilter: 1,
-      pauseLocationUpdatesAutomatically: false,
+      accuracy: LocationAccuracy.medium,
+      distanceFilter: 25,
+      pauseLocationUpdatesAutomatically: true,
       activityType: ActivityType.automotiveNavigation,
       showBackgroundLocationIndicator: true,
     ),
     TrackingMode.idle: AppleSettings(
-      accuracy: LocationAccuracy.medium,
-      distanceFilter: 10,
-      pauseLocationUpdatesAutomatically: false,
-      activityType: ActivityType.automotiveNavigation,
-      showBackgroundLocationIndicator: false,
+      accuracy: LocationAccuracy.low,
+      distanceFilter: 35,
+      pauseLocationUpdatesAutomatically: true,
+      activityType: ActivityType.otherNavigation,
+      showBackgroundLocationIndicator: true,
     ),
   };
 

@@ -27,6 +27,12 @@ class UpdateUserHeading extends HomeEvent {
   UpdateUserHeading(this.heading);
 }
 
+class UpdateUserLocationEvent extends HomeEvent {
+  final LatLng curPos;
+
+  UpdateUserLocationEvent(this.curPos);
+}
+
 class HomeExportLogsEvent extends HomeEvent {
   const HomeExportLogsEvent(this.date);
 
