@@ -32,6 +32,8 @@ class LocationManager {
   // static DateTime? _lastMovingTime;
 
   static DateTime _lastUpdateMyLocation = DateTime.now();
+  static double _lastUpdateDistance = 0.0;
+  static double get lastUpdateDistance => _lastUpdateDistance;
 
   static void _calculateDistanceAndDuration(Position pos) {
     if (_lastAccepted == null) {
@@ -120,7 +122,7 @@ class LocationManager {
     TrackingMode mode = TrackingMode.idle,
     bool isBackground = false,
   }) async {
-    if (_mode == mode && _isBackground == isBackground) return;
+    // if (_mode == mode && _isBackground == isBackground) return;
 
     late LocationSettings locationSettings;
     if (Platform.isIOS) {
@@ -155,13 +157,26 @@ class LocationManager {
 
       onChanged?.call(oldLocation!, _currentLocation!);
 
+      _lastUpdateDistance += Geolocator.distanceBetween(
+        oldLocation!.latitude,
+        oldLocation.longitude,
+        currentLocation!.latitude,
+        currentLocation!.longitude,
+      );
+
+      if (_lastUpdateDistance > 200) {
+        _lastUpdateDistance = 0;
+        onCameraUpdated?.call();
+      }
+
       if (mode == TrackingMode.navigation) {
-        if (pos.speed > Constant.minSpeedToUpdatePos &&
-            DateTime.now().difference(_lastUpdateMyLocation).inSeconds >
-                Constant.minTimeUpdatePos) {
-          _lastUpdateMyLocation = DateTime.now();
-          onCameraUpdated?.call();
-        }
+        // if (pos.speed > Constant.minSpeedToUpdatePos &&
+        //     DateTime.now().difference(_lastUpdateMyLocation).inSeconds >
+        //         Constant.minTimeUpdatePos) {
+
+        //   _lastUpdateMyLocation = DateTime.now();
+        //   onCameraUpdated?.call();
+        // }
 
         _calculateDistanceAndDuration(pos);
       }

@@ -16,20 +16,16 @@ class MyLocationPointer extends StatelessWidget {
   Widget build(BuildContext context) {
     final HomeBloc homeBloc = getIt.get();
     final TspMapController tspMapController = getIt.get();
-
     return BlocBuilder<HomeBloc, HomeState>(
       bloc: homeBloc,
-      buildWhen: (_, state) => state is UserHeadingState,
+      buildWhen: (_, state) => state is UserLocationState,
       builder: (context, state) {
-        final bearing = state is UserHeadingState ? state.heading : 0.0;
-        LatLng snappedCoor = SnapToRouteOptimization.snap(
-          gps: homeBloc.currentLocation!,
-          route: tspMapController.currentRoute,
-        );
-
+        final snappedCoor =
+            state is UserLocationState
+                ? state.curPos
+                : homeBloc.currentLocation;
         return _AnimatedLocationPointer(
-          snappedCoor: snappedCoor,
-          bearing: bearing,
+          snappedCoor: snappedCoor!,
           mapController: tspMapController,
         );
       },
@@ -67,13 +63,11 @@ class _UserMarker extends StatelessWidget {
 
 class _AnimatedLocationPointer extends StatefulWidget {
   final LatLng snappedCoor;
-  final double bearing;
   final TspMapController mapController;
 
   const _AnimatedLocationPointer({
     // super.key,
     required this.snappedCoor,
-    required this.bearing,
     required this.mapController,
   });
 
@@ -127,17 +121,26 @@ class _AnimatedLocationPointerState extends State<_AnimatedLocationPointer>
   @override
   Widget build(BuildContext context) {
     final latLng = _animation.value;
-    return StaticMarkerLayer(
-      markers: [
-        StaticMarker(
-          bearing: widget.bearing,
-          child: const _UserMarker(),
-          latLng: latLng,
-          width: AppDimensions.myLocationIconSize,
-          height: AppDimensions.myLocationIconSize,
-        ),
-      ],
-      mapController: widget.mapController.mapController!,
+    final HomeBloc homeBloc = getIt.get();
+    return BlocBuilder<HomeBloc, HomeState>(
+      bloc: homeBloc,
+      buildWhen: (_, cur) => cur is UserHeadingState,
+      builder: (context, state) {
+        final bearing =
+            state is UserHeadingState ? state.heading : homeBloc.lastHeading;
+        return StaticMarkerLayer(
+          markers: [
+            StaticMarker(
+              bearing: bearing,
+              child: const _UserMarker(),
+              latLng: latLng,
+              width: AppDimensions.myLocationIconSize,
+              height: AppDimensions.myLocationIconSize,
+            ),
+          ],
+          mapController: widget.mapController.mapController!,
+        );
+      },
     );
   }
 }

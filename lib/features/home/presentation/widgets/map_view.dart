@@ -1,9 +1,7 @@
-import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:flutter_compass/flutter_compass.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:oneship_mobile/core/constants/constant.dart';
 import 'package:oneship_mobile/core/themes/app_theme.dart';
@@ -28,7 +26,6 @@ class _MapViewState extends State<MapView> {
   late CameraPosition _initialCamPos;
   String? apiKey;
   int _lastUpdate = 0;
-  StreamSubscription? _compassSub;
 
   @override
   void initState() {
@@ -39,32 +36,29 @@ class _MapViewState extends State<MapView> {
       target: _homeBloc.currentLocation!,
       zoom: Constant.defaultMapZoomValue,
     );
-
-    _compassSub = FlutterCompass.events?.listen(_onListenCompass);
   }
 
   @override
   void dispose() {
-    _compassSub?.cancel();
     super.dispose();
   }
 
-  void _onListenCompass(CompassEvent event) {
-    final heading = event.heading;
-    final lastHeading = _homeBloc.lastHeading;
-    if (heading == null ||
-        _tspMapController.mapController == null ||
-        !_homeBloc.isSocketConnected) {
-      return;
-    }
-    final now = DateTime.now().millisecondsSinceEpoch;
-    if (now - _lastUpdate < 500) return;
-    _lastUpdate = now;
+  // void _onListenCompass(CompassEvent event) {
+  //   final heading = event.heading;
+  //   final lastHeading = _homeBloc.lastHeading;
+  //   if (heading == null ||
+  //       _tspMapController.mapController == null ||
+  //       !_homeBloc.isSocketConnected) {
+  //     return;
+  //   }
+  //   final now = DateTime.now().millisecondsSinceEpoch;
+  //   if (now - _lastUpdate < 500) return;
+  //   _lastUpdate = now;
 
-    if (lastHeading == 0.0 || (heading - lastHeading).abs() > 2) {
-      _homeBloc.updateHeading(heading);
-    }
-  }
+  //   if (lastHeading == 0.0 || (heading - lastHeading).abs() > 2) {
+  //     _homeBloc.updateHeading(heading);
+  //   }
+  // }
 
   @override
   Widget build(BuildContext context) {
