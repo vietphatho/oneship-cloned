@@ -97,12 +97,15 @@ class GetFailedOrdersHistoryState extends DeliveryState {
 }
 
 /// Chuyển trạng thái đơn sắp giao kế tiếp => đang giao
-class UpdateShippingStatusState extends DeliveryState {
+class DeliveryUpdatedCurShippingOdrState extends DeliveryState {
   // The destination coordinates
   final LatLng destination;
   final Resource resource;
 
-  const UpdateShippingStatusState(this.resource, {required this.destination});
+  const DeliveryUpdatedCurShippingOdrState(
+    this.resource, {
+    required this.destination,
+  });
 }
 
 /// Thêm marker hub vào bản đồ
@@ -173,4 +176,8 @@ class DeliveryConfirmTakeOverState extends DeliveryState {
   final Resource resource;
 
   DeliveryConfirmTakeOverState(this.resource);
+}
+
+class DeliveryTrackCallingState extends DeliveryState {
+  const DeliveryTrackCallingState();
 }

@@ -15,6 +15,7 @@ import 'package:oneship_mobile/features/home/presentation/bloc/home_bloc.dart';
 import 'package:oneship_mobile/features/home/presentation/bloc/home_state.dart';
 import 'package:oneship_mobile/features/home/presentation/widgets/connecting_icon.dart';
 import 'package:oneship_mobile/features/home/presentation/widgets/subsequent_pkg_button.dart';
+import 'package:oneship_mobile/features/map/presentation/bloc/map_bloc.dart';
 
 class BottomHomeStatus extends StatefulWidget {
   const BottomHomeStatus({super.key});
@@ -27,6 +28,7 @@ class _BottomHomeStatusState extends State<BottomHomeStatus> {
   final HomeBloc _homeBloc = getIt<HomeBloc>();
   final DeliveryBloc _deliveryBloc = getIt.get();
   final TspMapController _tspMapController = getIt.get();
+  final MapBloc _mapBloc = getIt.get();
 
   @override
   Widget build(BuildContext context) {
@@ -112,7 +114,7 @@ class _BottomHomeStatusState extends State<BottomHomeStatus> {
   Widget _mapButton() {
     return Column(
       children: [
-        const SubsequentPkgButton(),
+        if (_deliveryBloc.hasCombinePackage) const SubsequentPkgButton(),
         AppSpacing.vertical(AppDimensions.mediumSpacing),
         _MyLocationButton(onTap: _fitCamera),
       ],
@@ -120,8 +122,12 @@ class _BottomHomeStatusState extends State<BottomHomeStatus> {
   }
 
   void _fitCamera() {
-    _tspMapController.fitCameraToLocation(
-      _homeBloc.currentLocation!,
+    // _tspMapController.fitCameraToLocation(
+    //   _homeBloc.currentLocation!,
+    //   bearing: _homeBloc.lastHeading,
+    // );
+    _mapBloc.focusMyLocation(
+      myLocation: _homeBloc.currentLocation!,
       bearing: _homeBloc.lastHeading,
     );
   }

@@ -25,7 +25,8 @@ class _SubsequentPkgButtonState extends State<SubsequentPkgButton>
     _controller = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 900),
-    )..repeat(reverse: true);
+    );
+    // ..repeat(reverse: true);
     _animation = Tween<double>(
       begin: 0.92,
       end: 1.08,
@@ -47,7 +48,7 @@ class _SubsequentPkgButtonState extends State<SubsequentPkgButton>
               state is ViewDetailsCombineOrderState ||
               state is DeliveryContinueIncompletedPackageState,
       builder: (context, state) {
-        if (!_deliveryBloc.hasCombinePackage) return const SizedBox();
+        // if (!_deliveryBloc.hasCombinePackage) return const SizedBox();
 
         return AnimatedBuilder(
           animation: _animation,
@@ -67,7 +68,10 @@ class _SubsequentPkgButtonState extends State<SubsequentPkgButton>
                   BoxShadow(color: AppColors.neutral6, blurRadius: 12),
                 ],
               ),
-              child: SvgPicture.asset(ImagePath.iconPickupTrunk),
+              child: SvgPicture.asset(
+                ImagePath.iconPickupTrunk,
+                width: AppDimensions.largeIconSize,
+              ),
             ),
           ),
         );

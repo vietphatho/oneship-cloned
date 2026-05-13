@@ -9,6 +9,7 @@ import 'package:oneship_mobile/core/constants/enum_type.dart';
 import 'package:oneship_mobile/core/constants/error_code.dart';
 import 'package:oneship_mobile/core/constants/result.dart';
 import 'package:oneship_mobile/core/routes/path_routes.dart';
+import 'package:oneship_mobile/core/routes/route_observer_page.dart';
 import 'package:oneship_mobile/core/services/location_manager.dart';
 import 'package:oneship_mobile/core/themes/app_theme.dart';
 import 'package:oneship_mobile/core/utils/image_path.dart';
@@ -177,15 +178,23 @@ class _ShipperWorkingViewState extends State<ShipperWorkingView>
         CustomDialog.showErrorDialog(context, message: resource.message);
       }
     } else if (state is ConfirmArrivedState) {
-      if (state.resource.state == Result.error) {
-        if (state.resource.errorCode == ErrorCodeEnum.package079.key) {
-          Navigator.pushNamed(context, PathRoutes.customerSignature);
-        } else {
-          CustomDialog.showErrorDialog(
-            context,
-            message: state.resource.message,
-          );
-        }
+      switch (state.resource.state) {
+        case Result.loading:
+          CustomDialog.showLoadingDialog(context);
+          break;
+        case Result.success:
+          CustomDialog.hideLoadingDialog(context);
+          break;
+        case Result.error:
+          CustomDialog.hideLoadingDialog(context);
+          if (state.resource.errorCode == ErrorCodeEnum.package079.key) {
+            Navigator.pushNamed(context, PathRoutes.customerSignature);
+          } else {
+            CustomDialog.showErrorDialog(
+              context,
+              message: state.resource.message,
+            );
+          }
       }
     } else if (state is StartDeliveryState) {
       final resource = state.resource;
@@ -220,13 +229,21 @@ class _ShipperWorkingViewState extends State<ShipperWorkingView>
           onClosed: () => _deliveryBloc.add(const DeliveryResetEvent()),
         );
       }
-    } else if (state is UpdateShippingStatusState) {
-      final resource = state.resource;
-      if (resource.state == Result.loading) {
-        CustomDialog.showLoadingDialog(context);
-      } else if (resource.state == Result.error) {
-        CustomDialog.hideLoadingDialog(context);
-        CustomDialog.showErrorDialog(context, message: resource.message);
+    } else if (state is DeliveryUpdatedCurShippingOdrState) {
+      switch (state.resource.state) {
+        case Result.loading:
+          CustomDialog.showLoadingDialog(context);
+          break;
+        case Result.success:
+          CustomDialog.hideLoadingDialog(context);
+          break;
+        case Result.error:
+          CustomDialog.hideLoadingDialog(context);
+          CustomDialog.showErrorDialog(
+            context,
+            message: state.resource.message.tr(),
+          );
+          break;
       }
     } else if (state is ContinueDeliveryState) {
       if (!state.isContinue) {
@@ -350,6 +367,11 @@ class _ShipperWorkingViewState extends State<ShipperWorkingView>
           break;
         default:
       }
+    } else if (state is DeliveryErrorState) {
+      final name = RouteObserverPage.currentRoute;
+      if (name == PathRoutes.masterPage) {
+        CustomDialog.showErrorDialog(context, message: state.message.tr());
+      }
     }
   }
 
@@ -398,9 +420,22 @@ class _ShipperWorkingViewState extends State<ShipperWorkingView>
 
   void _handleStartDelivery() async {
     await _clearAllRoute();
-    final orderCoordinates = _deliveryBloc.orderShippings.map(
-      (order) => _tspMapController.formatLatLng(order.coordinates!.coordinates),
-    );
+    // final orderCoordinates = _deliveryBloc.orderShippings.map(
+    //   (order) => _tspMapController.formatLatLng(order.coordinates!.coordinates),
+    // );
+
+    final orderCoordinates =
+        _deliveryBloc.orderShippings
+            .mapIndexed(
+              (index, order) =>
+                  _deliveryBloc.waypoints.elementAtOrNull(
+                    order.sequenceInRoute,
+                  ) ??
+                  _tspMapController.formatLatLng(
+                    order.coordinates!.coordinates,
+                  ),
+            )
+            .toList();
 
     _ordersSymbol.clear();
     for (int i = 0; i < orderCoordinates.length; i++) {

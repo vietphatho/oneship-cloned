@@ -40,6 +40,12 @@ class PackageAsmtNotSelectedState extends PackageAssignmentState {
   const PackageAsmtNotSelectedState();
 }
 
+class PackageAsmtHasRequiredTaskState extends PackageAssignmentState {
+  final String packageId;
+
+  const PackageAsmtHasRequiredTaskState(this.packageId);
+}
+
 class PackageAsmtTimeOutState extends PackageAssignmentState {
   final AssignedPackage pkg;
   final bool isAllTimeOut;

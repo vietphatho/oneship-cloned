@@ -170,7 +170,7 @@ class _ConfirmOrderPickupState extends State<ConfirmOrderPickup> {
                       ? _deliveryBloc.currentOrder?.trackingCode
                       : _deliveryBloc.packageId,
               location: curPosition,
-              shopAddress: _deliveryBloc.destinationAddr,
+              shopAddress: _deliveryBloc.getDestinationAddr(),
               receiverName: customerName,
             );
           },

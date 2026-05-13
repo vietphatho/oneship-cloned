@@ -8,7 +8,6 @@ import 'package:oneship_mobile/core/base/base_import_components.dart';
 import 'package:oneship_mobile/core/base/models/base_coordinates.dart';
 import 'package:oneship_mobile/core/base/models/user_manager.dart';
 import 'package:oneship_mobile/core/base/resource.dart';
-import 'package:oneship_mobile/core/constants/constant.dart';
 import 'package:oneship_mobile/core/constants/enum_type.dart';
 import 'package:oneship_mobile/core/constants/error_code.dart';
 import 'package:oneship_mobile/core/constants/result.dart';
@@ -24,8 +23,14 @@ import 'package:oneship_mobile/features/delivery/data/models/response/existed_pa
 import 'package:oneship_mobile/features/delivery/data/models/response/fail_reasons.dart';
 import 'package:oneship_mobile/features/delivery/data/models/response/get_orders_list_response.dart';
 import 'package:oneship_mobile/features/delivery/data/models/response/package.dart';
+import 'package:oneship_mobile/features/delivery/data/models/response/route_path.dart';
 import 'package:oneship_mobile/features/delivery/data/models/response/transfered_shipper_info_response.dart';
-import 'package:oneship_mobile/features/delivery/data/repository/delivery_repository.dart';
+import 'package:oneship_mobile/features/delivery/domain/repository/delivery_repository.dart';
+import 'package:oneship_mobile/features/delivery/domain/usecases/get_current_location_use_case.dart';
+import 'package:oneship_mobile/features/delivery/domain/usecases/get_delivery_distance_limit_use_case.dart';
+import 'package:oneship_mobile/features/delivery/domain/usecases/track_delivery_calling_use_case.dart';
+import 'package:oneship_mobile/features/delivery/domain/usecases/update_odr_shipping_status_use_case.dart';
+import 'package:oneship_mobile/features/delivery/domain/usecases/validate_arrived_destination_use_case.dart';
 import 'package:oneship_mobile/features/delivery/presentation/bloc/delivery_event.dart';
 import 'package:oneship_mobile/features/delivery/presentation/bloc/delivery_state.dart';
 import 'package:oneship_mobile/features/home/data/controller/map_controller/tsp_map_controller.dart';
@@ -35,6 +40,72 @@ import 'package:vietmap_flutter_gl/vietmap_flutter_gl.dart';
 @lazySingleton
 class DeliveryBloc extends Bloc<DeliveryEvent, DeliveryState> {
   final DeliveryRepository _repository;
+  final TrackDeliveryCallingUseCase _trackDeliveryCallingUseCase;
+  final GetDeliveryDistanceLimitUseCase _getDeliveryDistanceLimitUseCase;
+  final ValidateArrivedDestinationUseCase _validateArrivedDestinationUseCase;
+  final GetCurrentLocationUseCase _getCurrentLocationUseCase;
+  final UpdateOdrShippingStatusUseCase _updateOdrShippingStatusUseCase;
+
+  DeliveryBloc(
+    this._repository,
+    this._trackDeliveryCallingUseCase,
+    this._getDeliveryDistanceLimitUseCase,
+    this._validateArrivedDestinationUseCase,
+    this._getCurrentLocationUseCase,
+    this._updateOdrShippingStatusUseCase,
+  ) : super(const DeliveryInitState()) {
+    //===== RESET EVENT =====
+    on<DeliveryResetEvent>(_resetEvent);
+
+    on<PickupPackageEvent>(_pickupPackageEvent);
+    on<PickupIncomingPackageEvent>(_onPickUpIncompletedPkgEvent);
+
+    //===== CONFIRM RECEIVED PACKAGE FROM SHOP =====
+    on<ConfirmArrivedAtShopEvent>(_confirmArrivedAtShop);
+    on<DeliveryDataChangeEvent>(_onDataChangedEvent);
+    on<DeliveryErrorEvent>(_onError);
+    on<DeliveryConfirmReceiveOrdersEvent>(_onConfirmReceiveOrdersEvent);
+    on<DeliveryConfirmTakeOverEvent>(_onConfirmTakeOverEvent);
+    //===== CONFIRM RECEIVED PACKAGE FROM SHOP =====
+
+    //===== START DELIVERY & CONFIRM COMPLETED DELIVERY =====
+    on<StartDeliveryEvent>(_startDelivery);
+    on<StartIncompletedDeliveryEvent>(_onStartIncompletedDeliveryEvent);
+    on<ConfirmArrivedAtDeliveryEvent>(_confirmArrivedAtDelivery);
+    on<ConfirmCompleteDeliveryEvent>(_onConfirmCompleteDelivery);
+    on<ContinueDeliveryEvent>(_continueDelivery);
+    on<DeliveryUpdateCurrentShippingOdrEvent>(_onUpdateCurShippingOdrEvent);
+    on<DeliveryViewOrderDetailEvent>(_onViewOrderDetailEvent);
+    on<DeliveryConfirmNonSequentialEvent>(_onConfirmNonSequentialEvent);
+    on<DeliveryCancelNonSequentialEvent>(_onCancelNonSequentialEvent);
+    on<DeliveryArrivedShopExistedPkgEvent>(_onArrivedShopIncompletedPkgEvent);
+    on<DeliveryContinueIncompletedMergedPkgEvent>(
+      _onContinueIncompletedMergedPkgEvent,
+    );
+    on<DeliveryNavigateToTransferedShipperDesEvent>(
+      _onNavigateToTransferedShipperEvent,
+    );
+    //===== START DELIVERY & CONFIRM COMPLETED DELIVERY =====
+
+    //===== ACTIVE PACKAGE =====
+    on<AcceptActivePackageEvent>(_acceptActivePackage);
+    //===== ACTIVE PACKAGE =====
+
+    //===== COMBINE ORDER =====
+    on<ViewDetailsCombineOrderEvent>(_viewDetailsCombineOrder);
+    on<AcceptCombinePackageEvent>(_acceptCombinePackage);
+    //===== COMBINE ORDER =====
+
+    //===== RETURN ORDER =====
+    on<ReturnOrderEvent>(_returnOrder);
+    on<GetFailedOrdersHistory>(_getFailedOrdersHistory);
+    on<DeliveryAddHubMarkerEvent>(_onHubMarkerAdded);
+    on<GetDeliveryFailReasonEvent>(_getDeliverFailReason);
+    //===== RETURN ORDER =====
+
+    on<GetRoutingEvent>(_getRoutingEvent);
+    on<DeliveryTrackCallingEvent>(_onTrackCallingEvent);
+  }
 
   TspMapController _tspMapCtrl = getIt.get();
 
@@ -81,12 +152,19 @@ class DeliveryBloc extends Bloc<DeliveryEvent, DeliveryState> {
           ? ""
           : "*****${packageId?.substring(packageId!.length - 5)}";
 
-  String? get destinationAddr =>
-      _packageStatus.isInPickup
-          ? _packageResult?.shop?.fullAddress
-          : _packageStatus.isInDelivery
-          ? _currentOrder?.fullAddress
-          : "";
+  String? getDestinationAddr() {
+    if (_packageStatus.isInPickup) {
+      return _packageResult?.shop?.fullAddress;
+    } else if (_packageStatus.isInDelivery) {
+      if (_currentOrder?.lastDeliveryStatus ==
+          OrderStatus.canceled.enumFromServer) {
+        return _currentOrder?.shopFullAddress ?? _currentOrder?.fullAddress;
+      }
+      return _currentOrder?.fullAddress;
+    } else {
+      return "";
+    }
+  }
 
   bool get isInNavigationProgress =>
       _orderShippings.any((order) => order.orderStatus.isInDeliveryProcess);
@@ -98,6 +176,9 @@ class DeliveryBloc extends Bloc<DeliveryEvent, DeliveryState> {
       _orderShippings
           .where((order) => order.orderStatus.isInDeliveryProcess)
           .toList();
+
+  List<LatLng> get waypoints =>
+      _packageResult?.tspRoute?.snappedWaypoint?.coordinatesInLatLong ?? [];
 
   List<OrderModel> get canceledOrders =>
       _orderShippings
@@ -127,59 +208,6 @@ class DeliveryBloc extends Bloc<DeliveryEvent, DeliveryState> {
   TransferedShipperInfo? _transferedInfo;
   TransferedShipperInfo? get transferedInfo => _transferedInfo;
 
-  DeliveryBloc(this._repository) : super(const DeliveryInitState()) {
-    //===== RESET EVENT =====
-    on<DeliveryResetEvent>(_resetEvent);
-
-    on<PickupPackageEvent>(_pickupPackageEvent);
-    on<PickupIncomingPackageEvent>(_onPickUpIncompletedPkgEvent);
-
-    //===== CONFIRM RECEIVED PACKAGE FROM SHOP =====
-    on<ConfirmArrivedAtShopEvent>(_confirmArrivedAtShop);
-    on<DeliveryDataChangeEvent>(_onDataChangedEvent);
-    on<DeliveryErrorEvent>(_onError);
-    on<DeliveryConfirmReceiveOrdersEvent>(_onConfirmReceiveOrdersEvent);
-    on<DeliveryConfirmTakeOverEvent>(_onConfirmTakeOverEvent);
-    //===== CONFIRM RECEIVED PACKAGE FROM SHOP =====
-
-    //===== START DELIVERY & CONFIRM COMPLETED DELIVERY =====
-    on<StartDeliveryEvent>(_startDelivery);
-    on<StartIncompletedDeliveryEvent>(_onStartIncompletedDeliveryEvent);
-    on<ConfirmArrivedAtDeliveryEvent>(_confirmArrivedAtDelivery);
-    on<ConfirmCompleteDeliveryEvent>(_onConfirmCompleteDelivery);
-    on<ContinueDeliveryEvent>(_continueDelivery);
-    on<UpdateShippingStatusEvent>(_updateShippingStatus);
-    on<DeliveryViewOrderDetailEvent>(_onViewOrderDetailEvent);
-    on<DeliveryConfirmNonSequentialEvent>(_onConfirmNonSequentialEvent);
-    on<DeliveryCancelNonSequentialEvent>(_onCancelNonSequentialEvent);
-    on<DeliveryArrivedShopExistedPkgEvent>(_onArrivedShopIncompletedPkgEvent);
-    on<DeliveryContinueIncompletedMergedPkgEvent>(
-      _onContinueIncompletedMergedPkgEvent,
-    );
-    on<DeliveryNavigateToTransferedShipperDesEvent>(
-      _onNavigateToTransferedShipperEvent,
-    );
-    //===== START DELIVERY & CONFIRM COMPLETED DELIVERY =====
-
-    //===== ACTIVE PACKAGE =====
-    on<AcceptActivePackageEvent>(_acceptActivePackage);
-    //===== ACTIVE PACKAGE =====
-
-    //===== COMBINE ORDER =====
-    on<ViewDetailsCombineOrderEvent>(_viewDetailsCombineOrder);
-    on<AcceptCombinePackageEvent>(_acceptCombinePackage);
-    //===== COMBINE ORDER =====
-
-    //===== RETURN ORDER =====
-    on<ReturnOrderEvent>(_returnOrder);
-    on<GetFailedOrdersHistory>(_getFailedOrdersHistory);
-    on<DeliveryAddHubMarkerEvent>(_onHubMarkerAdded);
-    on<GetDeliveryFailReasonEvent>(_getDeliverFailReason);
-    //===== RETURN ORDER =====
-
-    on<GetRoutingEvent>(_getRoutingEvent);
-  }
-
   //===== RESET EVENT =====
   void _resetEvent(DeliveryResetEvent event, Emitter emit) {
     _currentPackage = null;
@@ -198,12 +226,9 @@ class DeliveryBloc extends Bloc<DeliveryEvent, DeliveryState> {
   ) async {
     emit(PickupPackageState(Resource.loading()));
     _setNavigationType(NavigationType.delivery);
-    final currentLocation = LocationManager.currentLocation!;
-    LatLngModel latLng = LatLngModel(
-      latitude: currentLocation.latitude,
-      longitude: currentLocation.longitude,
-    );
-    final response = await _repository.pickupPackage(event.packageId, latLng);
+
+    var latLng = await _getCurrentLocationUseCase.getAndParseToModel();
+    final response = await _repository.pickupPackage(event.packageId, latLng!);
     AppLogger().log(
       "pick up package at shop",
       detail: "id: ${event.packageId}; coordinates: $latLng",
@@ -271,9 +296,18 @@ class DeliveryBloc extends Bloc<DeliveryEvent, DeliveryState> {
     Emitter emit,
   ) async {
     emit(ConfirmArrivedState(Resource.loading()));
+
+    var curLocation = await _getCurrentLocationUseCase.getAndParseToModel();
+    if (kDebugMode) {
+      LatLng? shopCoor = _currentPackage?.shop?.coordinates?.latLng;
+      if (shopCoor != null) {
+        curLocation = LatLngModel.fromLatLng(shopCoor);
+      }
+    }
+
     final response = await _repository.confirmArrivedAtShop(
       _packageId!,
-      event.latLng,
+      curLocation!,
     );
     if (response.state == Result.success) {
       _packageStatus = PackageStatus.arrivedShop;
@@ -330,17 +364,31 @@ class DeliveryBloc extends Bloc<DeliveryEvent, DeliveryState> {
   ) async {
     emit(ConfirmArrivedState(Resource.loading()));
 
+    var curLocation = await _getCurrentLocationUseCase.getAndParseToModel();
     var curOrderCoor = _currentOrder?.coordinates?.latLng;
-    var curOrderCoorInCustomModel = LatLngModel(
-      latitude: curOrderCoor?.latitude,
-      longitude: curOrderCoor?.longitude,
+    var curOrderCoorInCustomModel = LatLngModel.fromLatLng(curOrderCoor!);
+
+    // get limit distance
+    var fullAddress = _currentOrder?.fullAddress ?? "";
+    final limitDistance = _getDeliveryDistanceLimitUseCase.call(fullAddress);
+
+    // validate arrived destination
+    final hasArrived = await _validateArrivedDestinationUseCase.call(
+      limit: limitDistance.toInt(),
     );
+
+    if (!hasArrived && !kDebugMode) {
+      var error = Resource.error("warning_not_arrived", 0);
+      emit(ConfirmArrivedState(error));
+      return;
+    }
 
     final response = await _repository.confirmArrivedAtDelivery(
       packageId: _packageId!,
       orderId: _currentOrder!.orderId!,
-      latLng: kDebugMode ? curOrderCoorInCustomModel : event.latLng,
+      latLng: kDebugMode ? curOrderCoorInCustomModel : curLocation!,
     );
+
     if (response.state == Result.success) {
       _packageStatus = PackageStatus.arrivedDelivery;
       LocationManager.updateTotalDistanceAndDuration();
@@ -353,13 +401,13 @@ class DeliveryBloc extends Bloc<DeliveryEvent, DeliveryState> {
     Emitter emit,
   ) async {
     emit(ConfirmCompleteDeliveryState(Resource.loading()));
-    LatLng? newPosition = await LocationManager.getLocation(
+    LatLng? newPosition = await _getCurrentLocationUseCase.get(
       accuracy: LocationAccuracy.best,
     );
     LatLng latLng =
         kDebugMode
             ? (_currentOrder?.coordinates?.latLng ?? const LatLng(0, 0))
-            : newPosition ?? LocationManager.currentLocation!;
+            : newPosition!;
 
     RequestCompleteDelivery request = RequestCompleteDelivery(
       packageId: _packageId,
@@ -378,9 +426,16 @@ class DeliveryBloc extends Bloc<DeliveryEvent, DeliveryState> {
     if (response.state == Result.success) {
       _updateOrderStatus(OrderStatus.delivered, _currentOrder!.orderId!);
       _packageStatus = PackageStatus.completedDelivery;
+
+      final destinationCoor = waypoints.elementAtOrNull(
+        _currentOrder!.sequenceInRoute,
+      );
+
       emit(
         ConfirmCompleteDeliveryState(
-          Resource.success(_currentOrder!.coordinates!.latLng!),
+          Resource.success(
+            destinationCoor ?? _currentOrder!.coordinates!.latLng!,
+          ),
         ),
       );
     } else {
@@ -392,28 +447,42 @@ class DeliveryBloc extends Bloc<DeliveryEvent, DeliveryState> {
     }
   }
 
-  Future<void> _updateShippingStatus(
-    UpdateShippingStatusEvent event,
+  Future<void> _onUpdateCurShippingOdrEvent(
+    DeliveryUpdateCurrentShippingOdrEvent event,
     Emitter emit,
   ) async {
+    _currentOrder =
+        _orderShippings.firstWhereOrNull(
+          (order) => order.orderStatus.isInDeliveryProcess,
+        ) ??
+        _orderShippings.firstOrNull;
+
+    if (_currentOrder == null) {
+      error("current_order_shipping_not_found");
+      return;
+    }
+
+    LatLng destination =
+        waypoints.elementAtOrNull(_currentOrder!.sequenceInRoute) ??
+        _currentOrder!.coordinates!.latLng!;
+
     emit(
-      UpdateShippingStatusState(
+      DeliveryUpdatedCurShippingOdrState(
         Resource.loading(),
-        destination: event.destination,
+        destination: destination,
       ),
     );
-    late Resource response;
-    if (_currentOrder?.orderStatus == OrderStatus.packed) {
-      response = await _repository.updateShippingStatus(
-        _packageId!,
-        _currentOrder!.orderId!,
-      );
-    } else {
-      response = Resource.success(null);
-    }
-    emit(UpdateShippingStatusState(response, destination: event.destination));
-    if (response.state == Result.success) {
-      _getRouting(event.destination);
+
+    final res = await _updateOdrShippingStatusUseCase(
+      pkgId: _packageId!,
+      odrId: _currentOrder!.orderId!,
+      curOdrStatus: _currentOrder?.orderStatus,
+    );
+    emit(DeliveryUpdatedCurShippingOdrState(res, destination: destination));
+
+    if (res.state == Result.success) {
+      _packageStatus = PackageStatus.delivering;
+      _getRouting(destination);
       _updateOrderStatus(OrderStatus.shipping, _currentOrder!.orderId!);
     }
   }
@@ -525,10 +594,13 @@ class DeliveryBloc extends Bloc<DeliveryEvent, DeliveryState> {
     DeliveryViewOrderDetailEvent event,
     Emitter<DeliveryState> emit,
   ) async {
-    // Nếu đang xem đúng order hiện tại thì bỏ qua
-    if (event.order.orderId == _currentOrder?.orderId) return;
+    final order = event.order;
+    final desLocation = order.coordinates?.latLng;
 
-    emit(DeliveryViewOrderDetailState(event.order));
+    // Nếu đang xem đúng order hiện tại thì bỏ qua
+    if (order.orderId == _currentOrder?.orderId || desLocation == null) return;
+
+    emit(DeliveryViewOrderDetailState(order));
   }
 
   FutureOr<void> _onConfirmNonSequentialEvent(
@@ -536,21 +608,17 @@ class DeliveryBloc extends Bloc<DeliveryEvent, DeliveryState> {
     Emitter<DeliveryState> emit,
   ) async {
     final desLocation = event.order.coordinates?.latLng;
-    final currentLocation =
-        kDebugMode ? desLocation : LocationManager.currentLocation;
+    final getCurLocationResult = await _getCurrentLocationUseCase.get();
+    final currentLocation = kDebugMode ? desLocation : getCurLocationResult;
+
     if (currentLocation == null || desLocation == null) return null;
 
     emit(DeliveryConfirmedNonSequentialState(Resource.loading()));
 
-    final distance =
-        Geolocator.distanceBetween(
-          currentLocation.latitude,
-          currentLocation.longitude,
-          desLocation.latitude,
-          desLocation.longitude,
-        ).round();
-
-    final bool isArrived = distance <= Constant.limitDistance;
+    final bool isArrived = _validateArrivedDestinationUseCase.validate(
+      desCoor: desLocation,
+      curCoor: currentLocation,
+    );
 
     // Nếu đã đến nơi
     if (isArrived) {
@@ -577,18 +645,25 @@ class DeliveryBloc extends Bloc<DeliveryEvent, DeliveryState> {
         orderId: event.order.orderId!,
         latLng: coor,
       );
+
       if (response.state == Result.success ||
           (response.state == Result.error &&
               response.errorCode == ErrorCodeEnum.package079.key)) {
         _packageStatus = PackageStatus.arrivedDelivery;
         LocationManager.updateTotalDistanceAndDuration();
+        emit(
+          DeliveryConfirmedNonSequentialState(Resource.success(event.order)),
+        );
       } else {
         emit(DeliveryConfirmedNonSequentialState(response));
-        return;
       }
+    } else {
+      var error = Resource.error(
+        "error_code.shipper.not_reach_delivery_destination",
+        0,
+      );
+      emit(DeliveryConfirmedNonSequentialState(error));
     }
-
-    emit(DeliveryConfirmedNonSequentialState(Resource.success(event.order)));
   }
 
   FutureOr<void> _onCancelNonSequentialEvent(
@@ -626,10 +701,9 @@ class DeliveryBloc extends Bloc<DeliveryEvent, DeliveryState> {
   //===== RETURN ORDER =====
   Future<void> _returnOrder(ReturnOrderEvent event, Emitter emit) async {
     emit(ReturnOrderState(Resource.loading()));
-    LatLng? newPosition = await LocationManager.getLocation(
+    LatLng? newPosition = await _getCurrentLocationUseCase.get(
       accuracy: LocationAccuracy.best,
     );
-    LatLng latLng = newPosition ?? LocationManager.currentLocation!;
     LatLng? orderCoor = _currentOrder?.coordinates?.latLng;
 
     RequestCompleteDelivery request = RequestCompleteDelivery(
@@ -640,8 +714,8 @@ class DeliveryBloc extends Bloc<DeliveryEvent, DeliveryState> {
       recipientName: _currentOrder!.customerName,
       deliveryAddress: _currentOrder!.fullAddress,
       files: event.pickUpOrderImages,
-      latitude: kDebugMode ? orderCoor?.latitude : latLng.latitude,
-      longitude: kDebugMode ? orderCoor?.longitude : latLng.longitude,
+      latitude: kDebugMode ? orderCoor?.latitude : newPosition!.latitude,
+      longitude: kDebugMode ? orderCoor?.longitude : newPosition!.longitude,
     );
     final response = await _repository.confirmCompleteDelivery(request);
     if (response.state == Result.success) {
@@ -695,14 +769,26 @@ class DeliveryBloc extends Bloc<DeliveryEvent, DeliveryState> {
     _failReasons = response.data ?? [];
   }
 
+  FutureOr<void> _onTrackCallingEvent(
+    DeliveryTrackCallingEvent event,
+    Emitter<DeliveryState> emit,
+  ) async {
+    await _trackDeliveryCallingUseCase.call(
+      pkgId: _packageId!,
+      ordId: event.odrId,
+    );
+
+    emit(const DeliveryTrackCallingState());
+  }
+
   //===== RETURN ORDER =====
 
   Future<void> _getRoutingEvent(GetRoutingEvent event, Emitter emit) async {
     emit(GetRoutingState(Resource.loading()));
-    LatLng currentLocation = LocationManager.currentLocation!;
+    LatLng? currentLocation = await _getCurrentLocationUseCase.get();
     final points = {
       "points": [
-        [currentLocation.longitude, currentLocation.latitude],
+        [currentLocation!.longitude, currentLocation.latitude],
         [event.destination.longitude, event.destination.latitude],
       ],
     };
@@ -726,16 +812,10 @@ class DeliveryBloc extends Bloc<DeliveryEvent, DeliveryState> {
   void confirmArrived([LatLng? latLng]) {
     if (_packageStatus.isArrived) return;
 
-    LatLng currentLocation = latLng ?? LocationManager.currentLocation!;
-    LatLngModel models = LatLngModel(
-      latitude: currentLocation.latitude,
-      longitude: currentLocation.longitude,
-    );
-
     if (_packageStatus.isInPickup) {
-      add(ConfirmArrivedAtShopEvent(models));
+      add(const ConfirmArrivedAtShopEvent());
     } else if (_packageStatus.isInDelivery) {
-      add(ConfirmArrivedAtDeliveryEvent(models));
+      add(const ConfirmArrivedAtDeliveryEvent());
     }
   }
 
@@ -752,7 +832,7 @@ class DeliveryBloc extends Bloc<DeliveryEvent, DeliveryState> {
           _closestOrder!.orderId == _currentOrder?.orderId) {
         pickupPackage(_currentPackage!.id!);
       } else {
-        _updateCurrentOrder();
+        add(const DeliveryUpdateCurrentShippingOdrEvent());
       }
       add(const ContinueDeliveryEvent(true));
       return;
@@ -778,19 +858,8 @@ class DeliveryBloc extends Bloc<DeliveryEvent, DeliveryState> {
       _orderShippings
         ..removeWhere((order) => order.orderStatus.isInDeliveryProcess)
         ..addAll(packageResult.orders);
-      _updateCurrentOrder();
+      add(const DeliveryUpdateCurrentShippingOdrEvent());
     }
-  }
-
-  void _updateCurrentOrder() {
-    _currentOrder = _orderShippings.firstWhere(
-      (order) => order.orderStatus.isInDeliveryProcess,
-      orElse: () => _orderShippings[0],
-    );
-
-    _packageStatus = PackageStatus.delivering;
-    LatLng destination = _currentOrder!.coordinates!.latLng!;
-    add(UpdateShippingStatusEvent(destination));
   }
 
   void fetchCanceledOrders() {
@@ -876,13 +945,26 @@ class DeliveryBloc extends Bloc<DeliveryEvent, DeliveryState> {
   // }
 
   void addDeliveryMarkerTap(Symbol symbol) {
-    final tappedOrder = orderShippings.firstWhereOrNull(
-      (order) => order.coordinates?.latLng == symbol.options.geometry,
+    final tappedOrder = orderShippings.firstWhereIndexedOrNull(
+      (i, order) =>
+          (waypoints.elementAtOrNull(order.sequenceInRoute) ??
+              order.coordinates?.latLng) ==
+          symbol.options.geometry,
     );
 
     if (tappedOrder != null) {
       add(DeliveryViewOrderDetailEvent(tappedOrder));
     }
+  }
+
+  void drawNonSequentialRouting(OrderModel order) {
+    _currentOrder = order;
+    add(
+      const DeliveryDataChangeEvent(
+        DeliveryDataChangeEvent.currentOrderChanged,
+      ),
+    );
+    add(GetRoutingEvent(order.coordinates!.latLng!));
   }
 
   void confirmNonSequentialDelivery(OrderModel order) {
@@ -928,6 +1010,14 @@ class DeliveryBloc extends Bloc<DeliveryEvent, DeliveryState> {
       error("empty_order_imgs_error");
     } else {
       add(DeliveryConfirmTakeOverEvent(imgs));
+    }
+  }
+
+  void trackCalling([String? odrId]) {
+    if (odrId != null) {
+      add(DeliveryTrackCallingEvent(odrId));
+    } else if (_packageId != null && _currentOrder?.orderId != null) {
+      add(DeliveryTrackCallingEvent(_currentOrder!.orderId!));
     }
   }
 }

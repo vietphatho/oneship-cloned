@@ -39,6 +39,7 @@ class _ShimmerImageState extends State<ShimmerImage>
   Future<void> _startLoop() async {
     while (mounted) {
       await Future.delayed(const Duration(milliseconds: 2000)); // ⏱ delay
+      if (!mounted) return;
       await _controller.forward(from: 0);
     }
   }

@@ -26,7 +26,7 @@ class _ConnectingIconState extends State<ConnectingIcon>
     with SingleTickerProviderStateMixin, WidgetsBindingObserver {
   late AnimationController controller;
   final Duration activeDuration = const Duration(seconds: 3);
-  final Duration pauseDuration = const Duration(seconds: 3);
+  final Duration pauseDuration = const Duration(seconds: 60);
   bool _runningLoop = true;
   bool _loopStarted = false;
 
@@ -91,7 +91,7 @@ class _ConnectingIconState extends State<ConnectingIcon>
             borderRadius: BorderRadius.circular(AppDimensions.mediumRadius),
             boxShadow: [BoxShadow(color: colorScheme.shadow, blurRadius: 12)],
           ),
-          child: ClipOval(
+          child: RepaintBoundary(
             child: CustomPaint(
               size: Size(widget.size, widget.size),
               painter: _WavePainter(animation: controller, color: widget.color),

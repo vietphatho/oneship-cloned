@@ -1,4 +1,3 @@
-import 'package:oneship_mobile/features/delivery/data/models/lat_lng_model.dart';
 import 'package:oneship_mobile/features/delivery/data/models/response/existed_package_response.dart';
 import 'package:oneship_mobile/features/delivery/data/models/response/get_orders_list_response.dart';
 import 'package:oneship_mobile/features/delivery/data/models/response/package.dart';
@@ -59,14 +58,11 @@ class DeliveryContinueIncompletedMergedPkgEvent extends DeliveryEvent {
 }
 
 class ConfirmArrivedAtShopEvent extends DeliveryEvent {
-  final LatLngModel latLng;
-  const ConfirmArrivedAtShopEvent(this.latLng);
+  const ConfirmArrivedAtShopEvent();
 }
 
 class ConfirmArrivedAtDeliveryEvent extends DeliveryEvent {
-  final LatLngModel latLng;
-
-  ConfirmArrivedAtDeliveryEvent(this.latLng);
+  const ConfirmArrivedAtDeliveryEvent();
 }
 
 class ConfirmCompleteDeliveryEvent extends DeliveryEvent {
@@ -103,11 +99,8 @@ class GetFailedOrdersHistory extends DeliveryEvent {
   const GetFailedOrdersHistory();
 }
 
-class UpdateShippingStatusEvent extends DeliveryEvent {
-  // The destination coordinates
-  final LatLng destination;
-
-  const UpdateShippingStatusEvent(this.destination);
+class DeliveryUpdateCurrentShippingOdrEvent extends DeliveryEvent {
+  const DeliveryUpdateCurrentShippingOdrEvent();
 }
 
 class DeliveryAddHubMarkerEvent extends DeliveryEvent {
@@ -175,4 +168,10 @@ class DeliveryConfirmTakeOverEvent extends DeliveryEvent {
   final List<String> imgs;
 
   const DeliveryConfirmTakeOverEvent(this.imgs);
+}
+
+class DeliveryTrackCallingEvent extends DeliveryEvent {
+  final String odrId;
+
+  const DeliveryTrackCallingEvent(this.odrId);
 }

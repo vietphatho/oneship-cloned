@@ -184,6 +184,8 @@ class _MasterPageState extends State<MasterPage> {
     } else if (state is PackageAsmtRejectedState) {
     } else if (state is PackageAsmtSelectedState) {
       _handleAfterShipperSelected(state.packageId);
+    } else if (state is PackageAsmtHasRequiredTaskState) {
+      _handleHasRequiredTask(state.packageId);
     } else if (state is PackageAsmtNotSelectedState) {
       _handleAfterShipperUnselected();
     } else if (state is PackageAsmtGetIncompletedPkgState) {
@@ -255,6 +257,34 @@ class _MasterPageState extends State<MasterPage> {
       PushNotification.show(
         title: "package_accepted".tr(),
         message: "package_accepted_des".tr(),
+        type: PushNotificationType.accepted,
+      );
+    }
+  }
+
+  void _handleHasRequiredTask(String packageId) {
+    _homeBloc.setTrackingMode(TrackingMode.navigation);
+    _deliveryBloc.currentPackage = _pkgAssignmentBloc.currentPackage;
+
+    final name = RouteObserverPage.currentRoute;
+    if (name == PathRoutes.masterPage) {
+      final SoundEffect soundEffect = getIt.get();
+      soundEffect.playCompleted();
+
+      CustomDialog.hideLoadingDialog(context);
+      CustomDialog.showAlertDialog(
+        context,
+        title: "has_required_task".tr(),
+        message: "has_required_task_desc".tr(),
+        closeText:
+            _deliveryBloc.packageId != null ? "confirm" : "navigate_to_shop",
+        onClosed: () => _deliveryBloc.handlePackageSelected(packageId),
+      );
+    } else {
+      _deliveryBloc.handlePackageSelected(packageId);
+      PushNotification.show(
+        title: "has_required_task".tr(),
+        message: "has_required_task_desc".tr(),
         type: PushNotificationType.accepted,
       );
     }

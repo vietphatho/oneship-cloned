@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_compass/flutter_compass.dart';
 import 'package:injectable/injectable.dart';
 import 'package:oneship_mobile/core/base/models/user_manager.dart';
 import 'package:oneship_mobile/core/base/resource.dart';
@@ -11,6 +12,7 @@ import 'package:oneship_mobile/core/constants/error_code.dart';
 import 'package:oneship_mobile/core/constants/result.dart';
 import 'package:oneship_mobile/core/services/location_manager.dart';
 import 'package:oneship_mobile/core/utils/app_logger.dart';
+import 'package:oneship_mobile/core/utils/snap_to_route_optimization.dart';
 import 'package:oneship_mobile/di/injection_container.dart';
 import 'package:oneship_mobile/features/home/data/controller/map_controller/tsp_map_controller.dart';
 import 'package:oneship_mobile/features/home/data/models/request/update_availability_status_request.dart';
@@ -18,6 +20,7 @@ import 'package:oneship_mobile/features/home/data/repository/home_repository.dar
 import 'package:oneship_mobile/features/home/presentation/bloc/home_event.dart';
 import 'package:oneship_mobile/features/home/presentation/bloc/home_state.dart';
 import 'package:oneship_mobile/features/user/data/models/response/check_document_result.dart';
+import 'package:rxdart/rxdart.dart';
 import 'package:vietmap_flutter_gl/vietmap_flutter_gl.dart';
 
 @lazySingleton
@@ -41,14 +44,28 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
 
   String get userId => getIt<UserManager>().currentUser!.id!;
 
+  StreamSubscription? _compassSub;
+
   HomeBloc(this._homeRepository)
     : super(HomeConnectionState(Resource.success(false))) {
     on<ChangeOperatingStatus>(_changeConnection);
     on<UpdateCoordinatesEvent>(_updateCoordinates);
     on<NavigateIndexBottomEvent>(_navigateIndexBottom);
     on<UpdateUserHeading>(_updateUserHeading);
+    on<UpdateUserLocationEvent>(_updateUserLocation);
     on<HomeCheckingUserProfileEvent>(_onCheckUserProfile);
     on<HomeExportLogsEvent>(_onExportLogs);
+  }
+
+  void _onListenCompass(CompassEvent event) {
+    final heading = event.heading;
+    if (heading == null || !_isSocketConnected) {
+      return;
+    }
+
+    if (lastHeading == 0.0 || (heading - lastHeading).abs() > 15) {
+      updateHeading(heading);
+    }
   }
 
   void _updateUserHeading(UpdateUserHeading event, Emitter emit) {
@@ -84,6 +101,9 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
         _isSocketConnected = true;
         _lastSyncedLocation = location;
         _lastSyncedTime = DateTime.now();
+        _compassSub = FlutterCompass.events
+            ?.throttleTime(const Duration(milliseconds: 3000))
+            .listen(_onListenCompass);
         emit(HomeConnectionState(Resource.success(true)));
       } else {
         _isSocketConnected = false;
@@ -99,6 +119,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
       }
     } else {
       LocationManager.stopStream();
+      stopCompass();
       _isSocketConnected = false;
 
       UpdateAvailabilityStatusRequest request =
@@ -109,6 +130,18 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
       _homeRepository.updateAvalabilityStatus(request);
       emit(HomeConnectionState(Resource.success(false)));
     }
+  }
+
+  FutureOr<void> _updateUserLocation(
+    UpdateUserLocationEvent event,
+    Emitter<HomeState> emit,
+  ) {
+    final TspMapController tspMapController = getIt.get();
+    final snapped = SnapToRouteOptimization.snap(
+      gps: event.curPos,
+      route: tspMapController.currentRoute,
+    );
+    emit(UserLocationState(snapped));
   }
 
   Future<void> _updateCoordinates(
@@ -195,9 +228,9 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
       onCameraUpdated: () {
         final tspMap = getIt<TspMapController>();
 
-        var currentHeading = tspMap.mapController?.cameraPosition?.bearing ?? 0;
-        final d = (_lastHeading - currentHeading + 180) % 360 - 180;
-        if (d.abs() < 3) return;
+        // var currentHeading = tspMap.mapController?.cameraPosition?.bearing ?? 0;
+        // final d = (_lastHeading - currentHeading + 180) % 360 - 180;
+        // if (d.abs() < 3) return;
 
         tspMap.mapController?.animateCamera(
           CameraUpdate.newCameraPosition(
@@ -214,6 +247,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
         );
       },
       onChanged: (oldLocation, newLocation) async {
+        add(UpdateUserLocationEvent(newLocation));
         if (_shouldSync(oldLocation, newLocation)) {
           add(UpdateCoordinatesEvent(newLocation));
         }
@@ -244,6 +278,11 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
 
   void stopLocationListener() {
     LocationManager.removeListener();
+  }
+
+  void stopCompass() {
+    _compassSub?.cancel();
+    _compassSub = null;
   }
 
   void updateHeading(double heading) {

@@ -65,7 +65,7 @@ class _ConfirmSignaturePageState extends State<ConfirmSignaturePage> {
 
   @override
   void dispose() {
-    _deliveryBloc.navigateToFirstOrder();
+    // _deliveryBloc.navigateToFirstOrder();
     _signatureController.dispose();
     _nameController.dispose();
     super.dispose();

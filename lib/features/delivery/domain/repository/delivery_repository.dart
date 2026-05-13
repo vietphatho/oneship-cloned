@@ -62,4 +62,9 @@ abstract class DeliveryRepository extends BaseRepository {
   Future<Resource<List<FailReasons>>> getDeliveryFailReason();
 
   Future<Resource<RoutePath>> getRouting(Map<String, dynamic> points);
+
+  Future<Resource> trackDeliveryCalling({
+    required String pkgId,
+    required String ordId,
+  });
 }

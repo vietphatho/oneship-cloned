@@ -105,7 +105,7 @@ abstract class DeliveryApi {
     @Part(name: "files") List<MultipartFile>? files,
   );
 
-  @POST("/api/v1/shippers/confirm-takeover")
+  @POST("/api/v1/shippers/transfers/confirm")
   Future<BaseResponse> confirmTakeOver({
     @Part(name: "transferId") required String transferId,
     @Part(name: "files") required List<MultipartFile>? files,
@@ -137,4 +137,10 @@ abstract class DeliveryApi {
   Future<BaseResponse<RoutePath, BaseError>> getRouting(
     @Body() Map<String, dynamic> body,
   );
+
+  @POST("/api/v1/packages/{packageId}/order/{orderId}/shipper-call-count")
+  Future<BaseResponse> trackDeliveryCalling({
+    @Path("packageId") required String packageId,
+    @Path("orderId") required String orderId,
+  });
 }

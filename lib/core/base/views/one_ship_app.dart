@@ -83,6 +83,7 @@ class _OneShipMaterialAppState extends State<_OneShipMaterialApp> {
           builder: (context, state) {
             return MaterialApp(
               debugShowCheckedModeBanner: false,
+              showPerformanceOverlay: true,
               locale: context.locale,
               supportedLocales: context.supportedLocales,
               localizationsDelegates: context.localizationDelegates,

@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:oneship_mobile/core/base/base_import_components.dart';
 import 'package:oneship_mobile/core/base/components/custom_animated_pressable_widget.dart';
@@ -171,7 +170,7 @@ class _DeliveryInfoState extends State<_DeliveryInfo> {
                 _deliveryBloc.packageStatus.isInPickup
                     ? "receive_order".tr()
                     : "delivery_address".tr(),
-            address: _deliveryBloc.destinationAddr ?? "--",
+            address: _deliveryBloc.getDestinationAddr() ?? "--",
             color: AppColors.green600,
           ),
           if (_deliveryBloc.packageStatus.isInDelivery)
@@ -251,9 +250,11 @@ class _DeliveryInfoState extends State<_DeliveryInfo> {
 
     if (ConfigurationManagement.allowShowCustomerPhoneWhenNotArrivedDes) {
       NativeService.openDialer(phoneNumber);
+      _deliveryBloc.trackCalling();
     } else {
       if (_deliveryBloc.packageStatus.isArrived) {
         NativeService.openDialer(phoneNumber);
+        _deliveryBloc.trackCalling();
       } else if (await LocationManager.hasDistanceArrived()) {
         _deliveryBloc.confirmArrived();
       } else {
@@ -301,16 +302,7 @@ class _DeliveryInfoState extends State<_DeliveryInfo> {
       return;
     }
 
-    final hasArrived = await LocationManager.hasDistanceArrived();
-
-    if (hasArrived || kDebugMode) {
-      _deliveryBloc.confirmArrived();
-      return;
-    }
-
-    if (!mounted) return;
-
-    CustomDialog.showErrorDialog(context, message: "warning_not_arrived".tr());
+    _deliveryBloc.confirmArrived();
   }
 }
 

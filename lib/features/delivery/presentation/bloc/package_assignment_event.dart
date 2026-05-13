@@ -33,6 +33,12 @@ class PackageAsmtNotSelectedEvent extends PackageAssignmentEvent {
   const PackageAsmtNotSelectedEvent();
 }
 
+class PackageAsmtHasRequiredTaskEvent extends PackageAssignmentEvent {
+  final String packageId;
+
+  PackageAsmtHasRequiredTaskEvent(this.packageId);
+}
+
 class PackageAsmtTimeOutEvent extends PackageAssignmentEvent {
   final AssignedPackage pkg;
 

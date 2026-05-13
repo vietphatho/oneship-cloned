@@ -10,7 +10,7 @@ import 'package:oneship_mobile/core/services/socket_service.dart';
 import 'package:oneship_mobile/core/utils/app_logger.dart';
 import 'package:oneship_mobile/di/injection_container.dart';
 import 'package:oneship_mobile/features/delivery/data/models/response/assigned_package.dart';
-import 'package:oneship_mobile/features/delivery/data/repository/delivery_repository.dart';
+import 'package:oneship_mobile/features/delivery/domain/repository/delivery_repository.dart';
 import 'package:oneship_mobile/features/delivery/presentation/bloc/package_assignment_event.dart';
 import 'package:oneship_mobile/features/delivery/presentation/bloc/package_assignment_state.dart';
 import 'package:oneship_mobile/features/home/presentation/views/incoming_packages_receving_dialog.dart';
@@ -25,6 +25,7 @@ class PackageAssignmentBloc
     on<PackageAsmtRejectEvent>(_onPackageRejectedEvent);
     on<PackageAsmtSelectedEvent>(_onPackageSelectedEvent);
     on<PackageAsmtNotSelectedEvent>(_onPackageNotSelectedEvent);
+    on<PackageAsmtHasRequiredTaskEvent>(_onHasRequiredTaskEvent);
     on<PackageAsmtTimeOutEvent>(_onPackageTimeOutEvent);
     on<PackageAsmtGetIncompletedPkgEvent>(_onGetIncompletedPkgEvent);
     on<PackageAsmtActiveStatusChangeEvent>(_onActiveStatusChangedEvent);
@@ -122,6 +123,13 @@ class PackageAssignmentBloc
   ) {
     _isProgressAssigned = false;
     emit(const PackageAsmtNotSelectedState());
+  }
+
+  FutureOr<void> _onHasRequiredTaskEvent(
+    PackageAsmtHasRequiredTaskEvent event,
+    Emitter<PackageAssignmentState> emit,
+  ) {
+    emit(PackageAsmtHasRequiredTaskState(event.packageId));
   }
 
   FutureOr<void> _onPackageTimeOutEvent(
@@ -222,11 +230,20 @@ class PackageAssignmentBloc
           }
           break;
         case SocketEvent.pkgSelected:
-          final _pkg = AssignedPackage.fromJson(message.data);
-          if (_pkg.id == null || !isProgressAssigned) return;
-          _currentPackage = _pkg;
-          AppLogger().log("shipper selected socket", detail: message.data);
-          add(PackageAsmtSelectedEvent(_currentPackage!.id!));
+          try {
+            AppLogger().log("shipper selected socket", detail: message.data);
+            final _pkg = AssignedPackage.fromJson(message.data);
+            if (_pkg.id == null) return;
+
+            _currentPackage = _pkg;
+            if (_pkg.isMandatory) {
+              add(PackageAsmtHasRequiredTaskEvent(_pkg.id!));
+            } else {
+              add(PackageAsmtSelectedEvent(_pkg.id!));
+            }
+          } catch (e) {
+            print(e);
+          }
           break;
         case SocketEvent.pkgNotSelected:
           if (!_isProgressAssigned) return;

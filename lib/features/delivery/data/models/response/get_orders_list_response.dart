@@ -24,16 +24,24 @@ abstract class OrderModel with _$OrderModel {
     String? trackingCode,
     String? orderId,
     String? packageId,
+
     String? status,
+    String? lastDeliveryStatus,
+
     String? customerName,
+
     String? fullAddress,
+    String? shopFullAddress,
+
     int? collectAmount,
     bool? hasCod,
     String? phone,
     int? deliveryFee,
     @Default(true) bool isNew,
     BaseCoordinates? coordinates,
-    int? sequenceInRoute,
+
+    @Default(0) int sequenceInRoute,
+    @Default(1) int dailySequence,
     int? shippingFee,
   }) = _OrderModel;
 

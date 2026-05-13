@@ -73,7 +73,7 @@ class _DeliveryInfo extends StatelessWidget {
                   ],
                 ),
                 AppSpacing.vertical(AppDimensions.xxSmallSpacing),
-                CustomText(text: deliveryBloc.destinationAddr),
+                CustomText(text: deliveryBloc.getDestinationAddr()),
               ],
             ),
           ),

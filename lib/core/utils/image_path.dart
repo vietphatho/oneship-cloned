@@ -27,6 +27,7 @@ class ImagePath {
   static const String imageDelivery = 'assets/images/image_delivery.png';
   static const arrow = 'assets/images/arrow.png';
   static const String iconWarehouse = 'assets/images/icon_warehouse.png';
+  static const String iconMyLocation = 'assets/images/icon_my_location.png';
 
   //icon
   static const String iconCall = 'assets/icons/icon_call.svg';

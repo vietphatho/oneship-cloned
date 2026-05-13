@@ -3,6 +3,7 @@ import 'package:oneship_mobile/core/themes/app_theme.dart';
 import 'package:oneship_mobile/core/utils/image_path.dart';
 import 'package:oneship_mobile/core/utils/string_utils.dart';
 import 'package:oneship_mobile/features/delivery/data/models/response/get_orders_list_response.dart';
+import 'package:oneship_mobile/features/order_management/data/constants/order_enum.dart';
 import 'package:oneship_mobile/features/order_management/presentation/widgets/order_status_tag.dart';
 
 class ItemOrderShipping extends StatelessWidget {
@@ -42,11 +43,26 @@ class ItemOrderShipping extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              CustomText(text: "#${index + 1}", color: colorScheme.secondary),
+              Expanded(
+                child: CustomText(
+                  text: "#${index + 1}.",
+                  color: colorScheme.secondary,
+                ),
+              ),
               AppSpacing.horizontal(AppDimensions.xSmallSpacing),
               OrderStatusTag(status: order.orderStatus),
             ],
           ),
+          // AppSpacing.vertical(AppDimensions.xxSmallSpacing),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: CustomText(
+              text: "${"order_sequence_num".tr()}: ${order.dailySequence}",
+              textStyle: AppTextStyles.bodyMedium,
+              color: colorScheme.onSurface,
+            ),
+          ),
+          AppSpacing.vertical(AppDimensions.smallSpacing),
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -136,7 +152,7 @@ class ItemOrderShipping extends StatelessWidget {
               AppSpacing.horizontal(AppDimensions.xSmallSpacing),
               Expanded(
                 child: CustomText(
-                  text: order.fullAddress,
+                  text: getDestinationAddr(),
                   textStyle: AppTextStyles.bodyMedium,
                   color: colorScheme.onSurface,
                 ),
@@ -188,6 +204,14 @@ class ItemOrderShipping extends StatelessWidget {
       return isCompletedOrder ? AppColors.neutral2 : AppColors.neutral3;
     } else {
       return isCompletedOrder ? AppColors.grey300 : AppColors.grey100;
+    }
+  }
+
+  String getDestinationAddr() {
+    if (order.lastDeliveryStatus == OrderStatus.canceled.enumFromServer) {
+      return order.shopFullAddress ?? "--";
+    } else {
+      return order.fullAddress ?? "";
     }
   }
 }

@@ -29,9 +29,11 @@ class LocationManager {
   static Duration get movingTime => _movingTime;
 
   static Position? _lastAccepted;
-  // static DateTime? _lastMovingTime;
 
-  static DateTime _lastUpdateMyLocation = DateTime.now();
+  static double _lastUpdateDistance = 0.0;
+  static double get lastUpdateDistance => _lastUpdateDistance;
+
+  static DateTime _lastDistanceCalcTime = DateTime.now();
 
   static void _calculateDistanceAndDuration(Position pos) {
     if (_lastAccepted == null) {
@@ -155,15 +157,25 @@ class LocationManager {
 
       onChanged?.call(oldLocation!, _currentLocation!);
 
+      _lastUpdateDistance += Geolocator.distanceBetween(
+        oldLocation!.latitude,
+        oldLocation.longitude,
+        currentLocation!.latitude,
+        currentLocation!.longitude,
+      );
+
       if (mode == TrackingMode.navigation) {
-        if (pos.speed > Constant.minSpeedToUpdatePos &&
-            DateTime.now().difference(_lastUpdateMyLocation).inSeconds >
-                Constant.minTimeUpdatePos) {
-          _lastUpdateMyLocation = DateTime.now();
+        if (_lastUpdateDistance > Constant.minDistanceToUpdateCamView) {
+          _lastUpdateDistance = 0;
           onCameraUpdated?.call();
         }
 
-        _calculateDistanceAndDuration(pos);
+        final now = DateTime.now();
+        if (now.difference(_lastDistanceCalcTime).inSeconds >=
+            Constant.minDurationToCalcDistance) {
+          _calculateDistanceAndDuration(pos);
+          _lastDistanceCalcTime = now;
+        }
       }
     });
   }
@@ -192,11 +204,13 @@ class LocationManager {
 
   static Future<void> removeListener() async {
     await _positionStream?.cancel();
+    _mode = null;
   }
 
   static void stopStream() {
     _positionStream?.cancel();
     _positionStream = null;
+    _mode = null;
   }
 
   static void updateTargetLatLng(LatLng? targetLatLng) {
@@ -212,15 +226,10 @@ class LocationManager {
     ).round();
   }
 
-  static Future<bool> hasDistanceArrived() async {
+  static Future<bool> hasDistanceArrived({
+    int limit = Constant.limitDistance,
+  }) async {
     if (_targetLatLng == null) return true;
-
-    // int distanceLastWaypoints = calculatorDistance(
-    //   _currentLocation!,
-    //   _lastWaypoint!,
-    // );
-
-    // int distanceTarget = calculatorDistance(_lastWaypoint!, _targetLatLng!);
 
     await getLocation(accuracy: LocationAccuracy.best);
 
@@ -229,9 +238,8 @@ class LocationManager {
       _targetLatLng!,
     );
 
-    // int totalDistance = distanceLastWaypoints + distanceTarget;
     logger.d(distanceFromUserToTarget);
-    if (distanceFromUserToTarget <= Constant.limitDistance) return true;
+    if (distanceFromUserToTarget <= limit) return true;
 
     return false;
   }

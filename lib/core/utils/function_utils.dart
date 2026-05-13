@@ -98,7 +98,9 @@ class FunctionUtils {
   static void handleAfterLogOut() {
     getIt<UserManager>().clearUser();
     getIt<DeliveryBloc>().close();
-    getIt<HomeBloc>().close();
+    getIt<HomeBloc>()
+      ..stopCompass()
+      ..close();
 
     getIt
       ..resetLazySingleton<DeliveryBloc>()

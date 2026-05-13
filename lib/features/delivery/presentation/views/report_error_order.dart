@@ -40,7 +40,7 @@ class _ReportErrorOrderState extends State<ReportErrorOrder> {
 
   @override
   void dispose() {
-    _deliveryBloc.navigateToFirstOrder();
+    // _deliveryBloc.navigateToFirstOrder();
     controller.dispose();
     getIt.resetLazySingleton<PickupOrderImagesBloc>();
     super.dispose();
@@ -140,7 +140,7 @@ class _ReportErrorOrderState extends State<ReportErrorOrder> {
                 path,
                 trackingCode: _deliveryBloc.currentOrder!.trackingCode!,
                 location: curPosition,
-                shopAddress: _deliveryBloc.destinationAddr,
+                shopAddress: _deliveryBloc.getDestinationAddr(),
                 receiverName: _deliveryBloc.currentOrder?.customerName,
               );
             },

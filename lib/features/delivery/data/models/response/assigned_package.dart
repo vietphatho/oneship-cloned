@@ -24,6 +24,8 @@ abstract class AssignedPackage with _$AssignedPackage {
     @JsonKey(name: "totalCollectAmount") @Default(0) int cod,
     @Default(0) int totalDeliveryFee,
     @JsonKey(name: "totalShippingFee") @Default(0) int shippingFee,
+    @JsonKey(name: "isMandatory") @Default(false) bool isMandatory,
+    @JsonKey(name: "message") String? message,
   }) = _AssignedPackage;
 
   factory AssignedPackage.fromJson(Map<String, dynamic> json) =>

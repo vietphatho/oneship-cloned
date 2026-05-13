@@ -9,7 +9,7 @@ import 'package:oneship_mobile/features/delivery/data/models/response/fail_reaso
 import 'package:oneship_mobile/features/delivery/data/models/response/get_packages_list_response.dart';
 import 'package:oneship_mobile/features/delivery/data/models/response/route_path.dart';
 import 'package:oneship_mobile/features/delivery/data/models/response/transfered_shipper_info_response.dart';
-import 'package:oneship_mobile/features/delivery/data/repository/delivery_repository.dart';
+import 'package:oneship_mobile/features/delivery/domain/repository/delivery_repository.dart';
 
 @LazySingleton(as: DeliveryRepository)
 class DeliveryRepositoryImpl extends DeliveryRepository {
@@ -172,6 +172,16 @@ class DeliveryRepositoryImpl extends DeliveryRepository {
         transferId: transferId,
         files: imgs.map((img) => MultipartFile.fromFileSync(img)).toList(),
       ),
+    );
+  }
+
+  @override
+  Future<Resource> trackDeliveryCalling({
+    required String pkgId,
+    required String ordId,
+  }) {
+    return request(
+      () => _api.trackDeliveryCalling(packageId: pkgId, orderId: ordId),
     );
   }
 }

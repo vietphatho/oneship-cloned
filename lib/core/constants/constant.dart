@@ -31,7 +31,8 @@ class Constant {
   static const int minTopUpAmount = 10000;
   static const int timeoutInSeconds = 30;
   static const int limitCodAmount = 2000000;
-  static const int limitDistance = 100;
+  static const int limitDistance = 300;
+  static const int limitAbsAddrDistance = 2000;
   static const int maxPhotoSos = 5;
   static const double defaultMapZoomValue = 16;
 
@@ -53,7 +54,9 @@ class Constant {
   static const double minDistanceToSyncLoc = 20; //m
   static const int minIntervalToSyncLoc = 240; //s
   static const int maxReceivingAssignedPkgs = 50;
-  static const double minDistanceToSnapRoute = 10;
+  static const double minDistanceToSnapRoute = 15;
+  static const int minDurationToCalcDistance = 45;
+  static const double minDistanceToUpdateCamView = 120;
 
   static const tpSwitchBoard = "0981191608";
 

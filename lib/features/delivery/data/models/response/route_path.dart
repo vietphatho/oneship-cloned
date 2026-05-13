@@ -1,5 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:oneship_mobile/core/base/models/base_coordinates.dart';
+import 'package:vietmap_flutter_gl/vietmap_flutter_gl.dart';
 
 part 'route_path.freezed.dart';
 part 'route_path.g.dart';
@@ -13,7 +13,7 @@ abstract class RoutePath with _$RoutePath {
     @JsonKey(name: "transfer") @Default(0) int transfer,
     @JsonKey(name: "points_encoded") @Default(false) bool pointsEncoded,
     @JsonKey(name: "bbox") @Default([]) List<double> bbox,
-    @JsonKey(name: "snapped_waypoint") Points? snappedWaypoint,
+    @JsonKey(name: "snapped_waypoints") Points? snappedWaypoint,
     @JsonKey(name: "points") Points? points,
     @JsonKey(name: "instructions") @Default([]) List<Instruction> instructions,
     @JsonKey(name: "points_order") List<int>? pointsOrder,
@@ -48,4 +48,11 @@ abstract class Points with _$Points {
   }) = _Points;
 
   factory Points.fromJson(Map<String, dynamic> json) => _$PointsFromJson(json);
+}
+
+extension PointsExt on Points {
+  List<LatLng> get coordinatesInLatLong =>
+      coordinates
+          .map((e) => LatLng(e.lastOrNull ?? 0, e.firstOrNull ?? 0))
+          .toList();
 }
