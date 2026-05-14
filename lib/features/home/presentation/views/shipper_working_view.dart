@@ -403,7 +403,8 @@ class _ShipperWorkingViewState extends State<ShipperWorkingView>
 
   Future<void> _drawRoute(RoutePath? routePath) async {
     SnapToRouteOptimization.reset();
-    await _tspMapController.calculateTspRoute(routePath, context);
+    // await _tspMapController.calculateTspRoute(routePath, context);
+    await _mapBloc.calculateTspRoute(routePath);
   }
 
   Future<void> _clearRoute() {
@@ -455,7 +456,7 @@ class _ShipperWorkingViewState extends State<ShipperWorkingView>
                   _deliveryBloc.waypoints.elementAtOrNull(
                     order.sequenceInRoute,
                   ) ??
-                  _tspMapController.formatLatLng(
+                  _mapBloc.formatLatLng(
                     order.coordinates!.coordinates,
                   ),
             )

@@ -2,7 +2,11 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
-import 'package:oneship_mobile/core/utils/image_handler.dart';
+import 'package:oneship_mobile/core/utils/app_logger.dart';
+import 'package:oneship_mobile/features/delivery/data/models/response/route_path.dart';
+import 'package:oneship_mobile/features/map/domain/use_cases/create_delivery_marker_use_case.dart';
+import 'package:oneship_mobile/features/map/domain/use_cases/draw_single_route_use_case.dart';
+import 'package:oneship_mobile/features/map/domain/use_cases/fit_camera_to_route_use_case.dart';
 import 'package:oneship_mobile/features/map/domain/use_cases/focus_destination_use_case.dart';
 import 'package:oneship_mobile/features/map/presentation/bloc/map_event.dart';
 import 'package:oneship_mobile/features/map/presentation/bloc/map_state.dart';
@@ -10,13 +14,23 @@ import 'package:vietmap_flutter_gl/vietmap_flutter_gl.dart';
 
 @lazySingleton
 class MapBloc extends Bloc<MapEvent, MapState> {
-  MapBloc(this._focusDestinationUseCase) : super(MapState()) {
+  MapBloc(
+    this._focusDestinationUseCase,
+    this._fitCameraToRouteUseCase,
+    this._createDeliveryMarkerUseCase,
+    this._drawSingleRouteUseCase,
+  ) : super(MapState()) {
     on<FocusDestinationEvent>(_onFocusDestinationEvent);
     on<SetMapCtrlEvent>(_onSetMapCtrl);
     on<UpdateTrackingCameraPositionEvent>(_onUpdateTrackingCamera);
+    on<UpdateCurrentRouteEvent>(_onUpdateCurrentRoute);
+    on<FitCameraToRouteEvent>(_onFitCameraToRoute);
   }
 
   final FocusDestinationUseCase _focusDestinationUseCase;
+  final FitCameraToRouteUseCase _fitCameraToRouteUseCase;
+  final CreateDeliveryMarkerUseCase _createDeliveryMarkerUseCase;
+  final DrawSingleRouteUseCase _drawSingleRouteUseCase;
 
   FutureOr<void> _onFocusDestinationEvent(
     FocusDestinationEvent event,
@@ -45,6 +59,27 @@ class MapBloc extends Bloc<MapEvent, MapState> {
     emit(state.copyWith(trackCameraPosition: event.isEnable));
   }
 
+  FutureOr<void> _onUpdateCurrentRoute(
+    UpdateCurrentRouteEvent event,
+    Emitter<MapState> emit,
+  ) {
+    emit(state.copyWith(currentRoute: event.currentRoute));
+  }
+
+  FutureOr<void> _onFitCameraToRoute(
+    FitCameraToRouteEvent event,
+    Emitter<MapState> emit,
+  ) async {
+    emit(state.copyWith(trackCameraPosition: true));
+    if (state.mapCtrl != null) {
+      await _fitCameraToRouteUseCase.call(
+        mapCtrl: state.mapCtrl!,
+        routePoints: event.routePoints,
+      );
+    }
+    emit(state.copyWith(trackCameraPosition: false));
+  }
+
   Future<Symbol> addSymbols(LatLng geometry, String icon) async {
     return await state.mapCtrl!.addSymbol(
       SymbolOptions(geometry: geometry, iconImage: icon, iconSize: 0.25),
@@ -59,15 +94,33 @@ class MapBloc extends Bloc<MapEvent, MapState> {
     required int index,
     required LatLng geometry,
   }) async {
-    final bytes = await ImageHandler.createNumberMarker(number: index + 1);
-    await state.mapCtrl?.addImage("destination_$index", bytes);
-    return await state.mapCtrl!.addSymbol(
-      SymbolOptions(
-        geometry: geometry,
-        iconImage: "destination_$index",
-        iconSize: 0.25,
-      ),
+    return await _createDeliveryMarkerUseCase.call(
+      mapCtrl: state.mapCtrl!,
+      index: index,
+      geometry: geometry,
     );
+  }
+
+  Future<void> calculateTspRoute(RoutePath? routePath) async {
+    if (state.mapCtrl == null) return;
+
+    try {
+      final coordinates = routePath?.points?.coordinates ?? [];
+      final routesGeometry =
+          coordinates.map((coor) => formatLatLng(coor)).toList();
+      await _drawSingleRouteUseCase.call(
+        mapCtrl: state.mapCtrl!,
+        routesGeometry: routesGeometry,
+      );
+      add(UpdateCurrentRouteEvent(currentRoute: routesGeometry));
+      add(FitCameraToRouteEvent(routePoints: routesGeometry));
+    } catch (e) {
+      AppLogger().log('Draw route failed: $e', level: LogLevel.error);
+    }
+  }
+
+  LatLng formatLatLng(List<double> coordinates) {
+    return LatLng(coordinates[1], coordinates[0]);
   }
 
   void updateTrackingCameraPosition({required bool isEnable}) {

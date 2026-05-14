@@ -19,6 +19,7 @@ import 'package:oneship_mobile/features/home/data/models/request/update_availabi
 import 'package:oneship_mobile/features/home/data/repository/home_repository.dart';
 import 'package:oneship_mobile/features/home/presentation/bloc/home_event.dart';
 import 'package:oneship_mobile/features/home/presentation/bloc/home_state.dart';
+import 'package:oneship_mobile/features/map/presentation/bloc/map_bloc.dart';
 import 'package:oneship_mobile/features/user/data/models/response/check_document_result.dart';
 import 'package:rxdart/rxdart.dart';
 import 'package:vietmap_flutter_gl/vietmap_flutter_gl.dart';
@@ -136,10 +137,12 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
     UpdateUserLocationEvent event,
     Emitter<HomeState> emit,
   ) {
-    final TspMapController tspMapController = getIt.get();
+    // final TspMapController tspMapController = getIt.get();
+    final MapBloc mapBloc = getIt.get();
     final snapped = SnapToRouteOptimization.snap(
       gps: event.curPos,
-      route: tspMapController.currentRoute,
+      // route: tspMapController.currentRoute,
+      route: mapBloc.state.currentRoute,
     );
     emit(UserLocationState(snapped));
   }

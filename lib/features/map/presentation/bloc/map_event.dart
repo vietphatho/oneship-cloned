@@ -17,6 +17,18 @@ class UpdateTrackingCameraPositionEvent extends MapEvent {
   UpdateTrackingCameraPositionEvent({required this.isEnable});
 }
 
+class UpdateCurrentRouteEvent extends MapEvent {
+  final List<LatLng> currentRoute;
+
+  UpdateCurrentRouteEvent({required this.currentRoute});
+}
+
+class FitCameraToRouteEvent extends MapEvent {
+  const FitCameraToRouteEvent({required this.routePoints,});
+
+  final List<LatLng> routePoints;
+}
+
 class SetMapCtrlEvent extends MapEvent {
   final VietmapController mapCtrl;
 
