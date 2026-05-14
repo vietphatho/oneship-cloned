@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
 import 'package:oneship_mobile/core/utils/app_logger.dart';
 import 'package:oneship_mobile/features/delivery/data/models/response/route_path.dart';
+import 'package:oneship_mobile/features/home/data/controller/map_controller/draw_polyline_arrow.dart';
 import 'package:oneship_mobile/features/map/domain/use_cases/create_delivery_marker_use_case.dart';
 import 'package:oneship_mobile/features/map/domain/use_cases/draw_single_route_use_case.dart';
 import 'package:oneship_mobile/features/map/domain/use_cases/fit_camera_to_route_use_case.dart';
@@ -117,6 +118,23 @@ class MapBloc extends Bloc<MapEvent, MapState> {
     } catch (e) {
       AppLogger().log('Draw route failed: $e', level: LogLevel.error);
     }
+  }
+
+  Future<void> clearMap() async {
+    await state.mapCtrl?.clearSymbols();
+    await state.mapCtrl?.clearPolylines();
+    await DrawPolyline.clearAll(state.mapCtrl!);
+    add(UpdateCurrentRouteEvent(currentRoute: null));
+  }
+
+  Future<void> clearRoute() async {
+    if (state.mapCtrl == null) return;
+    add(UpdateCurrentRouteEvent(currentRoute: null));
+
+    await Future.wait([
+      DrawPolyline.clearAll(state.mapCtrl!),
+      state.mapCtrl!.clearPolylines(),
+    ]);
   }
 
   LatLng formatLatLng(List<double> coordinates) {

@@ -408,7 +408,8 @@ class _ShipperWorkingViewState extends State<ShipperWorkingView>
   }
 
   Future<void> _clearRoute() {
-    return _tspMapController.clearRoute();
+    // return _tspMapController.clearRoute();
+    return _mapBloc.clearRoute();
   }
 
   void _cancelReturningOrder() {
@@ -420,13 +421,15 @@ class _ShipperWorkingViewState extends State<ShipperWorkingView>
   }
 
   Future<void> _clearAllRoute() async {
-    await Future.wait([
-      _tspMapController.clearMap(),
-      _tspMapController.fitCameraToLocation(
-        _homeBloc.currentLocation!,
-        tilt: 0.0,
-      ),
-    ]);
+    // await Future.wait([
+    //   _tspMapController.clearMap(),
+    //   _tspMapController.fitCameraToLocation(
+    //     _homeBloc.currentLocation!,
+    //     tilt: 0.0,
+    //   ),
+    // ]);
+    await _mapBloc.clearMap();
+    _mapBloc.focusMyLocation(bearing: _homeBloc.lastHeading);
   }
 
   Future<void> _removeMarkerAndRouting({required LatLng? geometry}) async {

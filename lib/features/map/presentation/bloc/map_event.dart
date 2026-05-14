@@ -18,7 +18,7 @@ class UpdateTrackingCameraPositionEvent extends MapEvent {
 }
 
 class UpdateCurrentRouteEvent extends MapEvent {
-  final List<LatLng> currentRoute;
+  final List<LatLng>? currentRoute;
 
   UpdateCurrentRouteEvent({required this.currentRoute});
 }

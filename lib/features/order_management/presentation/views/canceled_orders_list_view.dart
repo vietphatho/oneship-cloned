@@ -184,7 +184,8 @@ class _CanceledOrdersListViewState extends State<CanceledOrdersListView> {
   void _handleAfterReturnOrdersToHub() {
     TspMapController tspMapController = getIt.get();
     MapBloc mapBloc = getIt.get();
-    tspMapController.clearRoute();
+    // tspMapController.clearRoute();
+    mapBloc.clearRoute();
     // tspMapController.mapController?.removeSymbol(_deliveryBloc.hubSymbol!);
     mapBloc.removeSymbol(_deliveryBloc.hubSymbol!);
     _orderManagementBloc.selectedHub = null;
