@@ -12,6 +12,7 @@ class MapBloc extends Bloc<MapEvent, MapState> {
   MapBloc(this._focusDestinationUseCase) : super(MapState()) {
     on<FocusToMyLocation>(_onFocusToMyLocationEvent);
     on<SetMapCtrlEvent>(_onSetMapCtrl);
+    on<UpdateTrackingCameraPositionEvent>(_onUpdateTrackingCamera);
   }
 
   final FocusDestinationUseCase _focusDestinationUseCase;
@@ -19,20 +20,38 @@ class MapBloc extends Bloc<MapEvent, MapState> {
   FutureOr<void> _onFocusToMyLocationEvent(
     FocusToMyLocation event,
     Emitter<MapState> emit,
-  ) {
+  ) async {
     // emit(state.copyWith(mapAction: MapActionType.focusMyLocation));
-    // emit(state.copyWith(mapAction: MapActionType.none));
+    emit(state.copyWith(trackCameraPosition: true));
     if (state.mapCtrl != null) {
-      _focusDestinationUseCase.call(
+      await _focusDestinationUseCase.call(
         mapCtrl: state.mapCtrl!,
         desCoor: event.myLocation,
         bearing: event.bearing,
       );
     }
+    emit(state.copyWith(trackCameraPosition: false));
   }
 
   FutureOr<void> _onSetMapCtrl(SetMapCtrlEvent event, Emitter<MapState> emit) {
     emit(state.copyWith(mapCtrl: event.mapCtrl));
+  }
+
+  FutureOr<void> _onUpdateTrackingCamera(
+    UpdateTrackingCameraPositionEvent event,
+    Emitter<MapState> emit,
+  ) {
+    emit(state.copyWith(trackCameraPosition: event.isEnable));
+  }
+
+  Future<Symbol> addSymbols(LatLng geometry, String icon) async {
+    return await state.mapCtrl!.addSymbol(
+      SymbolOptions(geometry: geometry, iconImage: icon, iconSize: 0.25),
+    );
+  }
+
+  Future<void> removeSymbol(Symbol symbol) async {
+    await state.mapCtrl!.removeSymbol(symbol);
   }
 
   void updateTrackingCameraPosition({required bool isEnable}) {

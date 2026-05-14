@@ -35,6 +35,7 @@ import 'package:oneship_mobile/features/home/presentation/widgets/map_view.dart'
 import 'package:oneship_mobile/features/home/presentation/widgets/my_location_pointer.dart';
 import 'package:oneship_mobile/features/home/presentation/widgets/processing_asignment_bar.dart';
 import 'package:oneship_mobile/features/home/presentation/widgets/shipment_info.dart';
+import 'package:oneship_mobile/features/map/presentation/bloc/map_bloc.dart';
 import 'package:oneship_mobile/features/order_management/presentation/bloc/order_management_bloc.dart';
 import 'package:oneship_mobile/features/payment/presentation/bloc/payment_bloc.dart';
 import 'package:vietmap_flutter_gl/vietmap_flutter_gl.dart';
@@ -49,6 +50,7 @@ class ShipperWorkingView extends StatefulWidget {
 class _ShipperWorkingViewState extends State<ShipperWorkingView>
     with WidgetsBindingObserver {
   final TspMapController _tspMapController = getIt.get();
+  final MapBloc _mapBloc = getIt.get();
   final PackageAssignmentBloc _pkgAssignmentBloc = getIt.get();
   final DeliveryBloc _deliveryBloc = getIt.get();
   final HomeBloc _homeBloc = getIt.get();
@@ -254,7 +256,11 @@ class _ShipperWorkingViewState extends State<ShipperWorkingView>
       if (shopLocation != null) {
         final coor = shopLocation.coordinates;
         LatLng shopLatLng = LatLng(coor[1], coor[0]);
-        _deliveryBloc.shopSymbol = await _tspMapController.addSymbols(
+        // _deliveryBloc.shopSymbol = await _tspMapController.addSymbols(
+        //   shopLatLng,
+        //   ImagePath.waypoint,
+        // );
+        _deliveryBloc.shopSymbol = await _mapBloc.addSymbols(
           shopLatLng,
           ImagePath.waypoint,
         );
@@ -265,7 +271,11 @@ class _ShipperWorkingViewState extends State<ShipperWorkingView>
       if (shopLocation != null) {
         final coor = shopLocation.coordinates;
         LatLng shopLatLng = LatLng(coor[1], coor[0]);
-        _deliveryBloc.shopSymbol = await _tspMapController.addSymbols(
+        // _deliveryBloc.shopSymbol = await _tspMapController.addSymbols(
+        //   shopLatLng,
+        //   ImagePath.waypoint,
+        // );
+        _deliveryBloc.shopSymbol = await _mapBloc.addSymbols(
           shopLatLng,
           ImagePath.waypoint,
         );
@@ -322,9 +332,14 @@ class _ShipperWorkingViewState extends State<ShipperWorkingView>
       await _clearAllRoute();
     } else if (state is DeliveryHubMarkerAddedState) {
       if (_deliveryBloc.hubSymbol != null) {
-        _mapCtrl?.removeSymbol(_deliveryBloc.hubSymbol!);
+        // _mapCtrl?.removeSymbol(_deliveryBloc.hubSymbol!);
+        _mapBloc.removeSymbol(_deliveryBloc.hubSymbol!);
       }
-      var symbol = await _tspMapController.addSymbols(
+      // var symbol = await _tspMapController.addSymbols(
+      //   state.coordinates,
+      //   ImagePath.iconWarehouse,
+      // );
+      var symbol = await _mapBloc.addSymbols(
         state.coordinates,
         ImagePath.iconWarehouse,
       );
@@ -347,7 +362,11 @@ class _ShipperWorkingViewState extends State<ShipperWorkingView>
     } else if (state is AcceptCombinePackageState) {
       final coor = _deliveryBloc.currentPackage!.shop!.coordinates!.coordinates;
       LatLng destination = LatLng(coor[1], coor[0]);
-      _deliveryBloc.shopSymbol = await _tspMapController.addSymbols(
+      // _deliveryBloc.shopSymbol = await _tspMapController.addSymbols(
+      //   destination,
+      //   ImagePath.waypoint,
+      // );
+      _deliveryBloc.shopSymbol = await _mapBloc.addSymbols(
         destination,
         ImagePath.waypoint,
       );
@@ -390,7 +409,8 @@ class _ShipperWorkingViewState extends State<ShipperWorkingView>
 
   void _cancelReturningOrder() {
     _clearRoute();
-    _tspMapController.removeSymbol(_deliveryBloc.hubSymbol!);
+    // _tspMapController.removeSymbol(_deliveryBloc.hubSymbol!);
+    _mapBloc.removeSymbol(_deliveryBloc.hubSymbol!);
     _deliveryBloc.hubSymbol = null;
     _orderManagementBloc.selectedHub = null;
   }
@@ -414,7 +434,8 @@ class _ShipperWorkingViewState extends State<ShipperWorkingView>
     );
     if (marker == null) return;
 
-    await _tspMapController.removeSymbol(marker);
+    // await _tspMapController.removeSymbol(marker);
+    await _mapBloc.removeSymbol(marker);
     _ordersSymbol.remove(marker);
   }
 
@@ -482,10 +503,15 @@ class _ShipperWorkingViewState extends State<ShipperWorkingView>
   void _handleStartPickUpOrders() async {
     Symbol? pickUpPkgMarker = _deliveryBloc.shopSymbol;
     if (pickUpPkgMarker != null) {
-      _tspMapController.removeSymbol(pickUpPkgMarker);
+      // _tspMapController.removeSymbol(pickUpPkgMarker);
+      _mapBloc.removeSymbol(pickUpPkgMarker);
     }
     LatLng destination = _deliveryBloc.packageResult!.shopCoor!;
-    _deliveryBloc.shopSymbol = await _tspMapController.addSymbols(
+    // _deliveryBloc.shopSymbol = await _tspMapController.addSymbols(
+    //   destination,
+    //   ImagePath.waypoint,
+    // );
+    _deliveryBloc.shopSymbol = await _mapBloc.addSymbols(
       destination,
       ImagePath.waypoint,
     );

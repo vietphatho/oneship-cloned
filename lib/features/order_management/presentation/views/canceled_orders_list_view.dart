@@ -13,6 +13,7 @@ import 'package:oneship_mobile/features/delivery/data/models/response/get_orders
 import 'package:oneship_mobile/features/delivery/presentation/bloc/delivery_bloc.dart';
 import 'package:oneship_mobile/features/home/data/controller/map_controller/tsp_map_controller.dart';
 import 'package:oneship_mobile/features/home/presentation/bloc/home_bloc.dart';
+import 'package:oneship_mobile/features/map/presentation/bloc/map_bloc.dart';
 import 'package:oneship_mobile/features/order_management/presentation/bloc/order_management_bloc.dart';
 import 'package:oneship_mobile/features/order_management/presentation/bloc/order_management_state.dart';
 import 'package:oneship_mobile/features/order_management/presentation/widgets/item_canceled_order_card.dart';
@@ -182,8 +183,10 @@ class _CanceledOrdersListViewState extends State<CanceledOrdersListView> {
 
   void _handleAfterReturnOrdersToHub() {
     TspMapController tspMapController = getIt.get();
+    MapBloc mapBloc = getIt.get();
     tspMapController.clearRoute();
-    tspMapController.mapController?.removeSymbol(_deliveryBloc.hubSymbol!);
+    // tspMapController.mapController?.removeSymbol(_deliveryBloc.hubSymbol!);
+    mapBloc.removeSymbol(_deliveryBloc.hubSymbol!);
     _orderManagementBloc.selectedHub = null;
     _deliveryBloc
       ..hubSymbol = null
