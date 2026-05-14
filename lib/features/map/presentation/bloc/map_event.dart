@@ -4,10 +4,10 @@ abstract class MapEvent {
   const MapEvent();
 }
 
-class FocusToMyLocation extends MapEvent {
-  const FocusToMyLocation({required this.myLocation, this.bearing = 0});
+class FocusDestinationEvent extends MapEvent {
+  const FocusDestinationEvent({required this.location, this.bearing = 0});
 
-  final LatLng myLocation;
+  final LatLng location;
   final double bearing;
 }
 

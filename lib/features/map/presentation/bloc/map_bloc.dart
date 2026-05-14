@@ -10,15 +10,15 @@ import 'package:vietmap_flutter_gl/vietmap_flutter_gl.dart';
 @lazySingleton
 class MapBloc extends Bloc<MapEvent, MapState> {
   MapBloc(this._focusDestinationUseCase) : super(MapState()) {
-    on<FocusToMyLocation>(_onFocusToMyLocationEvent);
+    on<FocusDestinationEvent>(_onFocusDestinationEvent);
     on<SetMapCtrlEvent>(_onSetMapCtrl);
     on<UpdateTrackingCameraPositionEvent>(_onUpdateTrackingCamera);
   }
 
   final FocusDestinationUseCase _focusDestinationUseCase;
 
-  FutureOr<void> _onFocusToMyLocationEvent(
-    FocusToMyLocation event,
+  FutureOr<void> _onFocusDestinationEvent(
+    FocusDestinationEvent event,
     Emitter<MapState> emit,
   ) async {
     // emit(state.copyWith(mapAction: MapActionType.focusMyLocation));
@@ -26,7 +26,7 @@ class MapBloc extends Bloc<MapEvent, MapState> {
     if (state.mapCtrl != null) {
       await _focusDestinationUseCase.call(
         mapCtrl: state.mapCtrl!,
-        desCoor: event.myLocation,
+        desCoor: event.location,
         bearing: event.bearing,
       );
     }
@@ -63,10 +63,16 @@ class MapBloc extends Bloc<MapEvent, MapState> {
   }
 
   void focusMyLocation({
-    required LatLng myLocation,
+    double bearing = 0.0,
+  }) {
+    add(FocusDestinationEvent(location: state.currentLocation!, bearing: bearing));
+  }
+
+  void fitCameraToLocation({
+    required LatLng location,
     double bearing = 0.0,
     double tilt = 0.0,
   }) {
-    add(FocusToMyLocation(myLocation: myLocation, bearing: bearing));
+    add(FocusDestinationEvent(location: location, bearing: bearing));
   }
 }

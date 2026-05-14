@@ -264,7 +264,8 @@ class _ShipperWorkingViewState extends State<ShipperWorkingView>
           shopLatLng,
           ImagePath.waypoint,
         );
-        _tspMapController.fitCameraToLocation(shopLatLng);
+        // _tspMapController.fitCameraToLocation(shopLatLng);
+        _mapBloc.fitCameraToLocation(location: shopLatLng);
       }
     } else if (state is DeliveryArrivedShopIncompletedPkgState) {
       final shopLocation = state.shopLocation;
@@ -279,7 +280,8 @@ class _ShipperWorkingViewState extends State<ShipperWorkingView>
           shopLatLng,
           ImagePath.waypoint,
         );
-        _tspMapController.fitCameraToLocation(shopLatLng);
+        // _tspMapController.fitCameraToLocation(shopLatLng);
+        _mapBloc.fitCameraToLocation(location: shopLatLng);
       }
     } else if (state is GetRoutingState) {
       final resource = state.resource;
@@ -344,7 +346,8 @@ class _ShipperWorkingViewState extends State<ShipperWorkingView>
         ImagePath.iconWarehouse,
       );
       _deliveryBloc.hubSymbol = symbol;
-      _tspMapController.fitCameraToLocation(state.coordinates);
+      // _tspMapController.fitCameraToLocation(state.coordinates);
+      _mapBloc.fitCameraToLocation(location: state.coordinates);
     } else if (state is DeliveryDataChangedState) {
       if (state.event == DeliveryDataChangeEvent.hubSymbolChanged &&
           _deliveryBloc.hubSymbol != null) {

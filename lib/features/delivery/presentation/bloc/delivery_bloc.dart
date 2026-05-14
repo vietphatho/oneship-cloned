@@ -692,7 +692,8 @@ class DeliveryBloc extends Bloc<DeliveryEvent, DeliveryState> {
     // _shopSymbol = await _tspMapCtrl.addSymbols(destination, ImagePath.waypoint);
     _shopSymbol = await _mapBloc.addSymbols(destination, ImagePath.waypoint);
     _getRouting(destination);
-    _tspMapCtrl.fitCameraToLocation(destination);
+    // _tspMapCtrl.fitCameraToLocation(destination);
+    _mapBloc.fitCameraToLocation(location: destination);
     emit(
       DeliveryNavigateToTransferedShipperDesState(
         Resource.success(destination),
