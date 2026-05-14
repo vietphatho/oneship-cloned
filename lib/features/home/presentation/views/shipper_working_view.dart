@@ -463,7 +463,11 @@ class _ShipperWorkingViewState extends State<ShipperWorkingView>
 
     _ordersSymbol.clear();
     for (int i = 0; i < orderCoordinates.length; i++) {
-      final symbol = await _tspMapController.createDeliveryMarker(
+      // final symbol = await _tspMapController.createDeliveryMarker(
+      //   index: i,
+      //   geometry: orderCoordinates.elementAt(i),
+      // );
+      final symbol = await _mapBloc.createDeliveryMarker(
         index: i,
         geometry: orderCoordinates.elementAt(i),
       );

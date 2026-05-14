@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
+import 'package:oneship_mobile/core/utils/image_handler.dart';
 import 'package:oneship_mobile/features/map/domain/use_cases/focus_destination_use_case.dart';
 import 'package:oneship_mobile/features/map/presentation/bloc/map_event.dart';
 import 'package:oneship_mobile/features/map/presentation/bloc/map_state.dart';
@@ -52,6 +53,21 @@ class MapBloc extends Bloc<MapEvent, MapState> {
 
   Future<void> removeSymbol(Symbol symbol) async {
     await state.mapCtrl!.removeSymbol(symbol);
+  }
+
+  Future<Symbol> createDeliveryMarker({
+    required int index,
+    required LatLng geometry,
+  }) async {
+    final bytes = await ImageHandler.createNumberMarker(number: index + 1);
+    await state.mapCtrl?.addImage("destination_$index", bytes);
+    return await state.mapCtrl!.addSymbol(
+      SymbolOptions(
+        geometry: geometry,
+        iconImage: "destination_$index",
+        iconSize: 0.25,
+      ),
+    );
   }
 
   void updateTrackingCameraPosition({required bool isEnable}) {
