@@ -378,8 +378,14 @@ class MyLocationPointer extends StatelessWidget {
     final homeBloc = getIt<HomeBloc>();
     final MapBloc mapBloc = getIt.get();
 
-    return BlocBuilder<MapBloc, MapState>(
+    return BlocConsumer<MapBloc, MapState>(
       bloc: mapBloc,
+      listenWhen: (pre, cur) => pre.currentLocation != cur.currentLocation,
+      listener: (context, state) {
+        if (state.currentLocation != null) {
+          homeBloc.updateShipperCoordinates(state.currentLocation!);
+        }
+      },
       buildWhen: (pre, cur) {
         return pre.currentLocation != cur.currentLocation ||
             pre.heading != cur.heading;
@@ -387,10 +393,7 @@ class MyLocationPointer extends StatelessWidget {
       builder: (context, state) {
         var coor = state.currentLocation ?? LocationManager.currentLocation;
 
-        return _AnimatedLocationPointer(
-          latLng: coor!,
-          heading: state.heading,
-        );
+        return _AnimatedLocationPointer(latLng: coor!, heading: state.heading);
       },
     );
   }

@@ -24,17 +24,17 @@ class IndexBottomState extends HomeState {
   IndexBottomState(this.indexBottom);
 }
 
-class UserHeadingState extends HomeState {
-  final double heading;
+// class UserHeadingState extends HomeState {
+//   final double heading;
 
-  UserHeadingState(this.heading);
-}
+//   UserHeadingState(this.heading);
+// }
 
-class UserLocationState extends HomeState {
-  final LatLng curPos;
+// class UserLocationState extends HomeState {
+//   final LatLng curPos;
 
-  UserLocationState(this.curPos);
-}
+//   UserLocationState(this.curPos);
+// }
 
 class HomeExportedLogsState extends HomeState {
   final Resource data;

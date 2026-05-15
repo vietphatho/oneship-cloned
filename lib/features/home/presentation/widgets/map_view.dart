@@ -25,7 +25,7 @@ class MapView extends StatefulWidget {
 
 class _MapViewState extends State<MapView> {
   final DeliveryBloc _deliveryBloc = getIt.get();
-  final HomeBloc _homeBloc = getIt.get();
+  // final HomeBloc _homeBloc = getIt.get();
   final MapBloc _mapBloc = getIt.get();
 
   late TspMapController _tspMapController;
@@ -55,7 +55,7 @@ class _MapViewState extends State<MapView> {
     _tspMapController = getIt.get();
     apiKey = dotenv.env[Constant.vietmapAccessToken];
     _initialCamPos = CameraPosition(
-      target: _homeBloc.currentLocation!,
+      target: _mapBloc.state.currentLocation ?? LocationManager.currentLocation!,
       zoom: Constant.defaultMapZoomValue,
     );
   }

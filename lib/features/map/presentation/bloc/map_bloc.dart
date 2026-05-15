@@ -199,9 +199,6 @@ class MapBloc extends Bloc<MapEvent, MapState> {
       },
       onChanged: (oldLocation, newLocation) async {
         add(UpdateCurrentLocationEvent(currentLocation: newLocation));
-        // if (_shouldSync(oldLocation, newLocation)) {
-        //   add(UpdateCoordinatesEvent(newLocation));
-        // }
       },
     );
   }
