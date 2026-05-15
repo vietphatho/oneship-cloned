@@ -29,6 +29,7 @@ import 'package:oneship_mobile/features/home/presentation/bloc/home_bloc.dart';
 import 'package:oneship_mobile/features/home/presentation/bloc/home_state.dart';
 import 'package:oneship_mobile/features/home/presentation/views/incoming_packages_receving_dialog.dart';
 import 'package:oneship_mobile/features/home/presentation/widgets/home_drawer.dart';
+import 'package:oneship_mobile/features/map/presentation/bloc/map_bloc.dart';
 
 class MasterPage extends StatefulWidget {
   const MasterPage({super.key});
@@ -42,7 +43,8 @@ class _MasterPageState extends State<MasterPage> {
   final AuthBloc _authBloc = getIt.get();
   final PackageAssignmentBloc _pkgAssignmentBloc = getIt.get();
   final DeliveryBloc _deliveryBloc = getIt.get();
-  final TspMapController _tspMapController = getIt.get();
+  // final TspMapController _tspMapController = getIt.get();
+  final MapBloc _mapBloc = getIt.get();
   final SoundEffect _soundEffect = getIt.get();
 
   int currentPageIndex = 0;
@@ -236,7 +238,8 @@ class _MasterPageState extends State<MasterPage> {
   }
 
   void _handleAfterShipperSelected(String packageId) {
-    _homeBloc.setTrackingMode(TrackingMode.navigation);
+    // _homeBloc.setTrackingMode(TrackingMode.navigation);
+    _mapBloc.setTrackingMode(TrackingMode.navigation);
     _deliveryBloc.currentPackage = _pkgAssignmentBloc.currentPackage;
 
     final name = RouteObserverPage.currentRoute;
@@ -263,7 +266,8 @@ class _MasterPageState extends State<MasterPage> {
   }
 
   void _handleHasRequiredTask(String packageId) {
-    _homeBloc.setTrackingMode(TrackingMode.navigation);
+    // _homeBloc.setTrackingMode(TrackingMode.navigation);
+    _mapBloc.setTrackingMode(TrackingMode.navigation);
     _deliveryBloc.currentPackage = _pkgAssignmentBloc.currentPackage;
 
     final name = RouteObserverPage.currentRoute;

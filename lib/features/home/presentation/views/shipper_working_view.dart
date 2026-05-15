@@ -36,6 +36,7 @@ import 'package:oneship_mobile/features/home/presentation/widgets/my_location_po
 import 'package:oneship_mobile/features/home/presentation/widgets/processing_asignment_bar.dart';
 import 'package:oneship_mobile/features/home/presentation/widgets/shipment_info.dart';
 import 'package:oneship_mobile/features/map/presentation/bloc/map_bloc.dart';
+import 'package:oneship_mobile/features/map/presentation/bloc/map_state.dart';
 import 'package:oneship_mobile/features/order_management/presentation/bloc/order_management_bloc.dart';
 import 'package:oneship_mobile/features/payment/presentation/bloc/payment_bloc.dart';
 import 'package:vietmap_flutter_gl/vietmap_flutter_gl.dart';
@@ -112,7 +113,17 @@ class _ShipperWorkingViewState extends State<ShipperWorkingView>
             return Stack(
               children: [
                 const RepaintBoundary(child: MapView()),
-                if (_mapCtrl != null) const MyLocationPointer(),
+                // if (_mapCtrl != null) const MyLocationPointer(),
+                BlocBuilder<MapBloc, MapState>(
+                  bloc: _mapBloc,
+                  buildWhen: (pre, cur) => pre.mapCtrl != cur.mapCtrl,
+                  builder: (context, state) {
+                    if (state.mapCtrl == null) {
+                      return const SizedBox();
+                    }
+                    return const MyLocationPointer();
+                  },
+                ),
                 if (!_homeBloc.isSocketConnected)
                   LiquidGlassView(
                     opacity: 0,
@@ -291,10 +302,14 @@ class _ShipperWorkingViewState extends State<ShipperWorkingView>
       } else if (resource.state == Result.success) {
         CustomDialog.hideLoadingDialog(context);
         await _drawRoute(resource.data);
-        _homeBloc.setTrackingMode(
+        // _homeBloc.setTrackingMode(
+        //   TrackingMode.navigation,
+        //   target: state.destination,
+        //   onDistanceThresholdReached: _onArrivedDestination,
+        // );
+        _mapBloc.setTrackingMode(
           TrackingMode.navigation,
           target: state.destination,
-          onDistanceThresholdReached: _onArrivedDestination,
         );
       } else if (resource.state == Result.error) {
         CustomDialog.hideLoadingDialog(context);
@@ -351,7 +366,7 @@ class _ShipperWorkingViewState extends State<ShipperWorkingView>
     } else if (state is DeliveryDataChangedState) {
       if (state.event == DeliveryDataChangeEvent.hubSymbolChanged &&
           _deliveryBloc.hubSymbol != null) {
-        _mapCtrl?.onSymbolTapped
+        _mapBloc.state.mapCtrl?.onSymbolTapped
           ?..clear()
           ..add((symbol) {
             if (symbol.id == _deliveryBloc.hubSymbol?.id) {
@@ -382,7 +397,11 @@ class _ShipperWorkingViewState extends State<ShipperWorkingView>
           break;
         case Result.success:
           CustomDialog.hideLoadingDialog(context);
-          _homeBloc.setTrackingMode(
+          // _homeBloc.setTrackingMode(
+          //   TrackingMode.navigation,
+          //   target: state.resource.data,
+          // );
+          _mapBloc.setTrackingMode(
             TrackingMode.navigation,
             target: state.resource.data,
           );
@@ -429,7 +448,7 @@ class _ShipperWorkingViewState extends State<ShipperWorkingView>
     //   ),
     // ]);
     await _mapBloc.clearMap();
-    _mapBloc.focusMyLocation(bearing: _homeBloc.lastHeading);
+    _mapBloc.focusMyLocation();
   }
 
   Future<void> _removeMarkerAndRouting({required LatLng? geometry}) async {
@@ -459,9 +478,7 @@ class _ShipperWorkingViewState extends State<ShipperWorkingView>
                   _deliveryBloc.waypoints.elementAtOrNull(
                     order.sequenceInRoute,
                   ) ??
-                  _mapBloc.formatLatLng(
-                    order.coordinates!.coordinates,
-                  ),
+                  _mapBloc.formatLatLng(order.coordinates!.coordinates),
             )
             .toList();
 
@@ -478,20 +495,25 @@ class _ShipperWorkingViewState extends State<ShipperWorkingView>
       _ordersSymbol.add(symbol);
     }
 
-    _mapCtrl?.onSymbolTapped
+    _mapBloc.state.mapCtrl?.onSymbolTapped
       ?..clear()
       ..add(_deliveryBloc.addDeliveryMarkerTap);
 
-    _homeBloc.setTrackingMode(
+    // _homeBloc.setTrackingMode(
+    //   TrackingMode.navigation,
+    //   target: orderCoordinates.first,
+    //   onDistanceThresholdReached: _onArrivedDestination,
+    // );
+    _mapBloc.setTrackingMode(
       TrackingMode.navigation,
       target: orderCoordinates.first,
-      onDistanceThresholdReached: _onArrivedDestination,
     );
   }
 
   void _handleAfterDeliveryCompleted() {
     Future.delayed(Durations.long2).then((_) => _paymentBloc.refreshWallet());
-    _homeBloc.setTrackingMode(TrackingMode.idle);
+    // _homeBloc.setTrackingMode(TrackingMode.idle);
+    _mapBloc.setTrackingMode(TrackingMode.idle);
 
     ConfettiOverlayEffect.show(context);
     CustomDialog.showSuccessDialog(
@@ -526,11 +548,12 @@ class _ShipperWorkingViewState extends State<ShipperWorkingView>
       destination,
       ImagePath.waypoint,
     );
-    _homeBloc.setTrackingMode(
-      TrackingMode.navigation,
-      target: destination,
-      onDistanceThresholdReached: _onArrivedDestination,
-    );
+    // _homeBloc.setTrackingMode(
+    //   TrackingMode.navigation,
+    //   target: destination,
+    //   onDistanceThresholdReached: _onArrivedDestination,
+    // );
+    _mapBloc.setTrackingMode(TrackingMode.navigation, target: destination);
   }
 
   void _handleContinueIncompletedPackage(ExistedPackageResponse existedPkg) {

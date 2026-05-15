@@ -1,7 +1,10 @@
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_compass/flutter_compass.dart';
 import 'package:injectable/injectable.dart';
+import 'package:oneship_mobile/core/constants/enum_type.dart';
+import 'package:oneship_mobile/core/services/location_manager.dart';
 import 'package:oneship_mobile/core/utils/app_logger.dart';
 import 'package:oneship_mobile/features/delivery/data/models/response/route_path.dart';
 import 'package:oneship_mobile/features/home/data/controller/map_controller/draw_polyline_arrow.dart';
@@ -12,6 +15,7 @@ import 'package:oneship_mobile/features/map/domain/use_cases/focus_destination_u
 import 'package:oneship_mobile/features/map/presentation/bloc/map_event.dart';
 import 'package:oneship_mobile/features/map/presentation/bloc/map_state.dart';
 import 'package:vietmap_flutter_gl/vietmap_flutter_gl.dart';
+import 'package:rxdart/rxdart.dart';
 
 @lazySingleton
 class MapBloc extends Bloc<MapEvent, MapState> {
@@ -26,6 +30,10 @@ class MapBloc extends Bloc<MapEvent, MapState> {
     on<UpdateTrackingCameraPositionEvent>(_onUpdateTrackingCamera);
     on<UpdateCurrentRouteEvent>(_onUpdateCurrentRoute);
     on<FitCameraToRouteEvent>(_onFitCameraToRoute);
+    on<UpdateCurrentLocationEvent>(_onUpdateLocation);
+    on<UpdateCurrentHeadingEvent>(_onUpdateHeading);
+    on<StartCompassListenerEvent>(_onStartCompass);
+    on<StopCompassListenerEvent>(_onStopCompass);
   }
 
   final FocusDestinationUseCase _focusDestinationUseCase;
@@ -79,6 +87,42 @@ class MapBloc extends Bloc<MapEvent, MapState> {
       );
     }
     emit(state.copyWith(trackCameraPosition: false));
+  }
+
+  FutureOr<void> _onUpdateLocation(
+    UpdateCurrentLocationEvent event,
+    Emitter<MapState> emit,
+  ) {
+    emit(state.copyWith(currentLocation: event.currentLocation));
+  }
+
+  FutureOr<void> _onUpdateHeading(
+    UpdateCurrentHeadingEvent event,
+    Emitter<MapState> emit,
+  ) {
+    emit(state.copyWith(heading: event.currentHeading));
+  }
+
+  FutureOr<void> _onStartCompass(
+    StartCompassListenerEvent event,
+    Emitter<MapState> emit,
+  ) {
+    if (state.compassSub == null) {
+      final compassSub = FlutterCompass.events
+          ?.throttleTime(const Duration(milliseconds: 1500))
+          .listen(_onListenCompass);
+      emit(state.copyWith(compassSub: compassSub));
+    }
+  }
+
+  FutureOr<void> _onStopCompass(
+    StopCompassListenerEvent event,
+    Emitter<MapState> emit,
+  ) {
+    if (state.compassSub != null) {
+      state.compassSub?.cancel();
+    }
+    emit(state.copyWith(compassSub: null));
   }
 
   Future<Symbol> addSymbols(LatLng geometry, String icon) async {
@@ -141,6 +185,32 @@ class MapBloc extends Bloc<MapEvent, MapState> {
     return LatLng(coordinates[1], coordinates[0]);
   }
 
+  void setTrackingMode(TrackingMode mode, {LatLng? target}) async {
+    AppLogger().log("⚙️ change location settings to: $mode");
+
+    if (state.compassSub == null) {
+      startCompass();
+    }
+
+    LocationManager.listenGeolocator(
+      mode: mode,
+      onCameraUpdated: () {
+        focusMyLocation();
+      },
+      onChanged: (oldLocation, newLocation) async {
+        add(UpdateCurrentLocationEvent(currentLocation: newLocation));
+        // if (_shouldSync(oldLocation, newLocation)) {
+        //   add(UpdateCoordinatesEvent(newLocation));
+        // }
+      },
+    );
+  }
+
+  void stopLocationListener() {
+    LocationManager.removeListener();
+    stopCompass();
+  }
+
   void updateTrackingCameraPosition({required bool isEnable}) {
     add(UpdateTrackingCameraPositionEvent(isEnable: isEnable));
   }
@@ -149,10 +219,18 @@ class MapBloc extends Bloc<MapEvent, MapState> {
     add(SetMapCtrlEvent(mapCtrl));
   }
 
-  void focusMyLocation({
-    double bearing = 0.0,
-  }) {
-    add(FocusDestinationEvent(location: state.currentLocation!, bearing: bearing));
+  void setCurrentLocation() {
+    final curLocation = LocationManager.currentLocation;
+    add(UpdateCurrentLocationEvent(currentLocation: curLocation));
+  }
+
+  void focusMyLocation() {
+    add(
+      FocusDestinationEvent(
+        location: state.currentLocation!,
+        bearing: state.heading,
+      ),
+    );
   }
 
   void fitCameraToLocation({
@@ -161,5 +239,24 @@ class MapBloc extends Bloc<MapEvent, MapState> {
     double tilt = 0.0,
   }) {
     add(FocusDestinationEvent(location: location, bearing: bearing));
+  }
+
+  void startCompass() {
+    add(StartCompassListenerEvent());
+  }
+
+  void stopCompass() {
+    add(StopCompassListenerEvent());
+  }
+
+  void _onListenCompass(CompassEvent event) {
+    final curHeading = event.heading;
+    if (curHeading == null) {
+      return;
+    }
+
+    if (state.heading == 0.0 || (curHeading - state.heading).abs() > 15) {
+      add(UpdateCurrentHeadingEvent(currentHeading: curHeading));
+    }
   }
 }

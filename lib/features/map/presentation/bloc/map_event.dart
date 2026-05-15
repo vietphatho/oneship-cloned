@@ -23,6 +23,26 @@ class UpdateCurrentRouteEvent extends MapEvent {
   UpdateCurrentRouteEvent({required this.currentRoute});
 }
 
+class UpdateCurrentLocationEvent extends MapEvent {
+  final LatLng? currentLocation;
+
+  UpdateCurrentLocationEvent({required this.currentLocation});
+}
+
+class UpdateCurrentHeadingEvent extends MapEvent {
+  final double currentHeading;
+
+  UpdateCurrentHeadingEvent({required this.currentHeading});
+}
+
+class StartCompassListenerEvent extends MapEvent {
+  StartCompassListenerEvent();
+}
+
+class StopCompassListenerEvent extends MapEvent {
+  StopCompassListenerEvent();
+}
+
 class FitCameraToRouteEvent extends MapEvent {
   const FitCameraToRouteEvent({required this.routePoints,});
 

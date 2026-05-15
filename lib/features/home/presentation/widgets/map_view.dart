@@ -116,6 +116,7 @@ class _MapViewState extends State<MapView> {
 
     // refactor
     _mapBloc.setMapCtrl(controller);
+    _mapBloc.setCurrentLocation();
   }
 
   void _onMapClicked(Point<double> point, LatLng coordinates) async {
@@ -127,5 +128,8 @@ class _MapViewState extends State<MapView> {
   void _onLoadedCallback() async {
     await _tspMapController.mapController!.setSymbolIconAllowOverlap(true);
     await _tspMapController.mapController!.setSymbolTextAllowOverlap(true);
+
+    await _mapBloc.state.mapCtrl!.setSymbolIconAllowOverlap(true);
+    await _mapBloc.state.mapCtrl!.setSymbolTextAllowOverlap(true);
   }
 }

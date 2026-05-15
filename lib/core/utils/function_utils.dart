@@ -5,6 +5,7 @@ import 'package:oneship_mobile/core/services/push_notification.dart';
 import 'package:oneship_mobile/di/injection_container.dart';
 import 'package:oneship_mobile/features/delivery/presentation/bloc/delivery_bloc.dart';
 import 'package:oneship_mobile/features/home/presentation/bloc/home_bloc.dart';
+import 'package:oneship_mobile/features/map/presentation/bloc/map_bloc.dart';
 import 'package:oneship_mobile/features/order_management/presentation/bloc/order_management_bloc.dart';
 import 'package:oneship_mobile/features/user/presentation/bloc/user/user_bloc.dart';
 import 'package:oneship_mobile/features/user/presentation/bloc/user_document/user_document_bloc.dart';
@@ -98,11 +99,13 @@ class FunctionUtils {
   static void handleAfterLogOut() {
     getIt<UserManager>().clearUser();
     getIt<DeliveryBloc>().close();
-    getIt<HomeBloc>()
-      ..stopCompass()
+    getIt<HomeBloc>().close();
+    getIt<MapBloc>()
+      ..stopLocationListener()
       ..close();
 
     getIt
+      ..resetLazySingleton<MapBloc>()
       ..resetLazySingleton<DeliveryBloc>()
       ..resetLazySingleton<HomeBloc>()
       ..resetLazySingleton<UserBloc>()

@@ -126,9 +126,7 @@ class _BottomHomeStatusState extends State<BottomHomeStatus> {
     //   _homeBloc.currentLocation!,
     //   bearing: _homeBloc.lastHeading,
     // );
-    _mapBloc.focusMyLocation(
-      bearing: _homeBloc.lastHeading,
-    );
+    _mapBloc.focusMyLocation();
   }
 
   void _onConnectSocketPressed() {
