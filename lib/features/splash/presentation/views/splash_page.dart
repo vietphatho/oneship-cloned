@@ -38,9 +38,12 @@ class _SplashPageState extends State<SplashPage> {
     _determinePosition();
   }
 
-  Future _determinePosition() async {
-    LatLng? currentLocation = await LocationManager.getLocation();
-    if (currentLocation != null) {
+  Future<void> _determinePosition() async {
+    try {
+      await LocationManager.getLocation();
+    } catch (_) {
+      // Allow app startup to continue when location is unavailable or denied.
+    } finally {
       _splashBloc.add(const CheckOnboardingEvent());
     }
   }
