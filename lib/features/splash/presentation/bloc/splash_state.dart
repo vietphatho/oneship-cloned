@@ -41,3 +41,13 @@ class SplashThemeConfigChangedState extends SplashState {
     required super.logoFilePath,
   });
 }
+
+class SplashLocationPermissionDeniedState extends SplashState {
+  final bool permanentlyDenied;
+
+  const SplashLocationPermissionDeniedState({
+    required this.permanentlyDenied,
+    required super.systemConfig,
+    required super.logoFilePath,
+  });
+}

@@ -32,6 +32,7 @@ class SplashBloc extends Bloc<SplashEvent, SplashState> {
     on<SplashChangeThemeConfigEvent>(_changeThemeConfigEvent);
     on<SplashGetSystemConfigEvent>(_onGetSystemConfig);
     on<SplashLoadLocalLogoEvent>(_onLoadLogo);
+    on<SplashLocationPermissionDeniedEvent>(_onLocationPermissionDenied);
   }
 
   //check variable storage onBoarding to navigate Onboarding page
@@ -170,6 +171,19 @@ class SplashBloc extends Bloc<SplashEvent, SplashState> {
         ),
       );
     }
+  }
+
+  void _onLocationPermissionDenied(
+    SplashLocationPermissionDeniedEvent event,
+    Emitter<SplashState> emit,
+  ) {
+    emit(
+      SplashLocationPermissionDeniedState(
+        permanentlyDenied: event.permanentlyDenied,
+        systemConfig: state.systemConfig,
+        logoFilePath: state.logoFilePath,
+      ),
+    );
   }
 
   @PostConstruct()

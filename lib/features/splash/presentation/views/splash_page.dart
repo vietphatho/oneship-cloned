@@ -2,6 +2,8 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:geolocator/geolocator.dart';
+import 'package:oneship_mobile/core/base/components/custom_dialog.dart';
 import 'package:oneship_mobile/core/base/models/user_manager.dart';
 import 'package:oneship_mobile/core/constants/result.dart';
 import 'package:oneship_mobile/core/routes/path_routes.dart';
@@ -40,8 +42,17 @@ class _SplashPageState extends State<SplashPage> {
 
   Future<void> _determinePosition() async {
     try {
-      await LocationManager.getLocation();
+      final LatLng? _ = await LocationManager.getLocation();
     } catch (_) {
+      final permission = await Geolocator.checkPermission();
+      if (permission == LocationPermission.denied ||
+          permission == LocationPermission.deniedForever) {
+        _splashBloc.add(
+          SplashLocationPermissionDeniedEvent(
+            permanentlyDenied: permission == LocationPermission.deniedForever,
+          ),
+        );
+      }
       // Allow app startup to continue when location is unavailable or denied.
     } finally {
       _splashBloc.add(const CheckOnboardingEvent());
@@ -86,7 +97,9 @@ class _SplashPageState extends State<SplashPage> {
   }
 
   void _handleListener(BuildContext context, SplashState state) {
-    if (state is OnboardingState) {
+    if (state is SplashLocationPermissionDeniedState) {
+      _handleLocationPermissionDeniedState(context, state);
+    } else if (state is OnboardingState) {
       Navigator.pushReplacementNamed(context, PathRoutes.onboardingPage);
     } else if (state is GetCurrentUserState) {
       if (state.resource) {
@@ -96,6 +109,23 @@ class _SplashPageState extends State<SplashPage> {
         Navigator.pushReplacementNamed(context, PathRoutes.loginPage);
       }
     }
+  }
+
+  void _handleLocationPermissionDeniedState(
+    BuildContext context,
+    SplashLocationPermissionDeniedState state,
+  ) {
+    if (!state.permanentlyDenied) return;
+
+    CustomDialog.showQuestionDialog(
+      context,
+      title: "notification",
+      message:
+          "OneShip cần quyền vị trí để nhận đơn, điều hướng và cập nhật hành trình giao hàng.",
+      positiveButtonText: "settings",
+      negativeButtonText: "skip",
+      onPositiveTapped: Geolocator.openAppSettings,
+    );
   }
 
   void _handleUserBlocListener(BuildContext context, UserState state) {

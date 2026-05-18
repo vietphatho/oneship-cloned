@@ -31,3 +31,9 @@ class SplashGetSystemConfigEvent extends SplashEvent {
 class SplashLoadLocalLogoEvent extends SplashEvent {
   const SplashLoadLocalLogoEvent();
 }
+
+class SplashLocationPermissionDeniedEvent extends SplashEvent {
+  final bool permanentlyDenied;
+
+  const SplashLocationPermissionDeniedEvent({required this.permanentlyDenied});
+}
