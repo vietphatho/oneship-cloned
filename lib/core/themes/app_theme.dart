@@ -49,7 +49,7 @@ class AppTheme {
         TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
       },
     ),
-    tabBarTheme: const TabBarTheme(
+    tabBarTheme: const TabBarThemeData(
       indicator: BoxDecoration(
         color: AppColors.appColor,
         borderRadius: AppDimensions.smallBorderRadius,
@@ -198,7 +198,7 @@ class AppTheme {
         TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
       },
     ),
-    tabBarTheme: const TabBarTheme(
+    tabBarTheme: const TabBarThemeData(
       indicator: BoxDecoration(
         color: AppColors.primaryDark,
         borderRadius: AppDimensions.smallBorderRadius,

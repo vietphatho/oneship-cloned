@@ -16,6 +16,8 @@ abstract class TransferedShipperInfoEntity with _$TransferedShipperInfoEntity {
     @Default(LatLng(0, 0)) LatLng coordinates,
   }) = _TransferedShipperInfoEntity;
 
+  LatLng? get latLng => coordinates;
+
   factory TransferedShipperInfoEntity.from(TransferedShipperInfoResponse dto) {
     return TransferedShipperInfoEntity(
       state: dto.state,

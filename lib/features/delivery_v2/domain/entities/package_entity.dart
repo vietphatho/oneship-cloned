@@ -11,6 +11,7 @@ import 'package:oneship_mobile/features/delivery_v2/domain/entities/shop_detail_
 import 'package:vietmap_flutter_gl/vietmap_flutter_gl.dart';
 
 part 'package_entity.freezed.dart';
+part 'package_entity.g.dart';
 
 @freezed
 abstract class PackageEntity with _$PackageEntity {
@@ -26,6 +27,11 @@ abstract class PackageEntity with _$PackageEntity {
     String? packageType,
     AssignedPackageEntity? assignedPkgData,
   }) = _PackageEntity;
+
+  factory PackageEntity.fromJson(Map<String, dynamic> json) =>
+      _$PackageEntityFromJson(json);
+
+  Map<String, dynamic> toJson();
 
   factory PackageEntity.from(Package dto) {
     return PackageEntity(

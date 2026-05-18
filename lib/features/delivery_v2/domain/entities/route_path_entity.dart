@@ -2,6 +2,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:oneship_mobile/features/delivery_v2/data/models/response/route_path.dart';
 
 part 'route_path_entity.freezed.dart';
+part 'route_path_entity.g.dart';
 
 @freezed
 abstract class RoutePathEntity with _$RoutePathEntity {
@@ -16,6 +17,11 @@ abstract class RoutePathEntity with _$RoutePathEntity {
     PointsEntity? points,
     List<int>? pointsOrder,
   }) = _RoutePathEntity;
+
+  factory RoutePathEntity.fromJson(Map<String, dynamic> json) =>
+      _$RoutePathEntityFromJson(json);
+
+  Map<String, dynamic> toJson();
 
   factory RoutePathEntity.fromDto(RoutePath dto) {
     return RoutePathEntity(
@@ -41,6 +47,11 @@ abstract class PointsEntity with _$PointsEntity {
     String? type,
     @Default([]) List<List<double>> coordinates,
   }) = _PointsEntity;
+
+  factory PointsEntity.fromJson(Map<String, dynamic> json) =>
+      _$PointsEntityFromJson(json);
+
+  Map<String, dynamic> toJson();
 
   factory PointsEntity.fromDto(Points dto) {
     return PointsEntity(type: dto.type, coordinates: dto.coordinates);

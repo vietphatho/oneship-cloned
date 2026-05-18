@@ -3,6 +3,7 @@ import 'package:oneship_mobile/features/delivery_v2/data/models/response/existed
 import 'package:oneship_mobile/features/delivery_v2/domain/entities/package_entity.dart';
 
 part 'existed_package_entity.freezed.dart';
+part 'existed_package_entity.g.dart';
 
 @freezed
 abstract class ExistedPackageEntity with _$ExistedPackageEntity {
@@ -15,6 +16,11 @@ abstract class ExistedPackageEntity with _$ExistedPackageEntity {
 
     @Default(0) int mergeLimitSequence,
   }) = _ExistedPackageEntity;
+
+  factory ExistedPackageEntity.fromJson(Map<String, dynamic> json) =>
+      _$ExistedPackageEntityFromJson(json);
+
+  Map<String, dynamic> toJson();
 
   factory ExistedPackageEntity.fromDto(ExistedPackageResponse dto) {
     return ExistedPackageEntity(
