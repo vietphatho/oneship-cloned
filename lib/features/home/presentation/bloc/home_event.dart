@@ -21,17 +21,17 @@ class NavigateIndexBottomEvent extends HomeEvent {
   const NavigateIndexBottomEvent(this.indexBottom);
 }
 
-class UpdateUserHeading extends HomeEvent {
-  final double heading;
+// class UpdateUserHeading extends HomeEvent {
+//   final double heading;
 
-  UpdateUserHeading(this.heading);
-}
+//   UpdateUserHeading(this.heading);
+// }
 
-class UpdateUserLocationEvent extends HomeEvent {
-  final LatLng curPos;
+// class UpdateUserLocationEvent extends HomeEvent {
+//   final LatLng curPos;
 
-  UpdateUserLocationEvent(this.curPos);
-}
+//   UpdateUserLocationEvent(this.curPos);
+// }
 
 class HomeExportLogsEvent extends HomeEvent {
   const HomeExportLogsEvent(this.date);

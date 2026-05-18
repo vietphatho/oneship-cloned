@@ -34,6 +34,7 @@ import 'package:oneship_mobile/features/delivery/domain/usecases/validate_arrive
 import 'package:oneship_mobile/features/delivery/presentation/bloc/delivery_event.dart';
 import 'package:oneship_mobile/features/delivery/presentation/bloc/delivery_state.dart';
 import 'package:oneship_mobile/features/home/data/controller/map_controller/tsp_map_controller.dart';
+import 'package:oneship_mobile/features/map/presentation/bloc/map_bloc.dart';
 import 'package:oneship_mobile/features/order_management/data/constants/order_enum.dart';
 import 'package:vietmap_flutter_gl/vietmap_flutter_gl.dart';
 
@@ -108,6 +109,7 @@ class DeliveryBloc extends Bloc<DeliveryEvent, DeliveryState> {
   }
 
   TspMapController _tspMapCtrl = getIt.get();
+  final MapBloc _mapBloc = getIt.get();
 
   bool _hasCombinePackage = false;
   bool get hasCombinePackage => _hasCombinePackage;
@@ -683,12 +685,15 @@ class DeliveryBloc extends Bloc<DeliveryEvent, DeliveryState> {
     _setNavigationType(NavigationType.takeOver);
 
     if (_shopSymbol != null) {
-      _tspMapCtrl.removeSymbol(_shopSymbol!);
+      // _tspMapCtrl.removeSymbol(_shopSymbol!);
+      _mapBloc.removeSymbol(_shopSymbol!);
     }
 
-    _shopSymbol = await _tspMapCtrl.addSymbols(destination, ImagePath.waypoint);
+    // _shopSymbol = await _tspMapCtrl.addSymbols(destination, ImagePath.waypoint);
+    _shopSymbol = await _mapBloc.addSymbols(destination, ImagePath.waypoint);
     _getRouting(destination);
-    _tspMapCtrl.fitCameraToLocation(destination);
+    // _tspMapCtrl.fitCameraToLocation(destination);
+    _mapBloc.fitCameraToLocation(location: destination);
     emit(
       DeliveryNavigateToTransferedShipperDesState(
         Resource.success(destination),

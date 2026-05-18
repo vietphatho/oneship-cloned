@@ -166,11 +166,14 @@ import 'dart:math';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:oneship_mobile/core/base/base_import_components.dart';
+import 'package:oneship_mobile/core/services/location_manager.dart';
 import 'package:oneship_mobile/core/utils/image_path.dart';
 import 'package:oneship_mobile/di/injection_container.dart';
 import 'package:oneship_mobile/features/home/data/controller/map_controller/tsp_map_controller.dart';
 import 'package:oneship_mobile/features/home/presentation/bloc/home_bloc.dart';
 import 'package:oneship_mobile/features/home/presentation/bloc/home_state.dart';
+import 'package:oneship_mobile/features/map/presentation/bloc/map_bloc.dart';
+import 'package:oneship_mobile/features/map/presentation/bloc/map_state.dart';
 import 'package:vietmap_flutter_gl/vietmap_flutter_gl.dart';
 
 // class MyLocationPointer extends StatelessWidget {
@@ -373,22 +376,24 @@ class MyLocationPointer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final homeBloc = getIt<HomeBloc>();
+    final MapBloc mapBloc = getIt.get();
 
-    return BlocBuilder<HomeBloc, HomeState>(
-      bloc: homeBloc,
-      buildWhen: (_, state) {
-        return state is UserLocationState || state is UserHeadingState;
+    return BlocConsumer<MapBloc, MapState>(
+      bloc: mapBloc,
+      listenWhen: (pre, cur) => pre.currentLocation != cur.currentLocation,
+      listener: (context, state) {
+        if (state.currentLocation != null) {
+          homeBloc.updateShipperCoordinates(state.currentLocation!);
+        }
+      },
+      buildWhen: (pre, cur) {
+        return pre.currentLocation != cur.currentLocation ||
+            pre.heading != cur.heading;
       },
       builder: (context, state) {
-        var coor =
-            (state is UserLocationState)
-                ? state.curPos
-                : homeBloc.currentLocation;
+        var coor = state.currentLocation ?? LocationManager.currentLocation;
 
-        return _AnimatedLocationPointer(
-          latLng: coor!,
-          heading: homeBloc.lastHeading,
-        );
+        return _AnimatedLocationPointer(latLng: coor!, heading: state.heading);
       },
     );
   }
@@ -462,7 +467,7 @@ class _AnimatedLocationPointerState extends State<_AnimatedLocationPointer> {
             child: const _UserMarker(),
           ),
         ],
-        mapController: getIt<TspMapController>().mapController!,
+        mapController: getIt<MapBloc>().state.mapCtrl!,
       ),
     );
   }

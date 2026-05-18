@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:vietmap_flutter_gl/vietmap_flutter_gl.dart';
 
@@ -9,6 +11,10 @@ abstract class MapState with _$MapState {
     VietmapController? mapCtrl,
     @Default(MapActionType.none) MapActionType mapAction,
     @Default(true) bool trackCameraPosition,
+    List<LatLng>? currentRoute,
+    StreamSubscription? compassSub,
+    @Default(0.0) double heading,
+    LatLng? currentLocation,
   }) = _MapState;
 }
 

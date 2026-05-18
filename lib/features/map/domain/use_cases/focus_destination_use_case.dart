@@ -4,13 +4,13 @@ import 'package:vietmap_flutter_gl/vietmap_flutter_gl.dart';
 
 @lazySingleton
 class FocusDestinationUseCase {
-  void call({
+  Future<void> call({
     required VietmapController mapCtrl,
     required LatLng desCoor,
     double bearing = 0.0,
     double tilt = 0.0,
-  }) {
-    mapCtrl.animateCamera(
+  }) async {
+    await mapCtrl.animateCamera(
       CameraUpdate.newCameraPosition(
         CameraPosition(
           target: desCoor,

@@ -35,6 +35,8 @@ import 'package:oneship_mobile/features/home/presentation/widgets/map_view.dart'
 import 'package:oneship_mobile/features/home/presentation/widgets/my_location_pointer.dart';
 import 'package:oneship_mobile/features/home/presentation/widgets/processing_asignment_bar.dart';
 import 'package:oneship_mobile/features/home/presentation/widgets/shipment_info.dart';
+import 'package:oneship_mobile/features/map/presentation/bloc/map_bloc.dart';
+import 'package:oneship_mobile/features/map/presentation/bloc/map_state.dart';
 import 'package:oneship_mobile/features/order_management/presentation/bloc/order_management_bloc.dart';
 import 'package:oneship_mobile/features/payment/presentation/bloc/payment_bloc.dart';
 import 'package:vietmap_flutter_gl/vietmap_flutter_gl.dart';
@@ -49,6 +51,7 @@ class ShipperWorkingView extends StatefulWidget {
 class _ShipperWorkingViewState extends State<ShipperWorkingView>
     with WidgetsBindingObserver {
   final TspMapController _tspMapController = getIt.get();
+  final MapBloc _mapBloc = getIt.get();
   final PackageAssignmentBloc _pkgAssignmentBloc = getIt.get();
   final DeliveryBloc _deliveryBloc = getIt.get();
   final HomeBloc _homeBloc = getIt.get();
@@ -110,7 +113,17 @@ class _ShipperWorkingViewState extends State<ShipperWorkingView>
             return Stack(
               children: [
                 const RepaintBoundary(child: MapView()),
-                if (_mapCtrl != null) const MyLocationPointer(),
+                // if (_mapCtrl != null) const MyLocationPointer(),
+                BlocBuilder<MapBloc, MapState>(
+                  bloc: _mapBloc,
+                  buildWhen: (pre, cur) => pre.mapCtrl != cur.mapCtrl,
+                  builder: (context, state) {
+                    if (state.mapCtrl == null) {
+                      return const SizedBox();
+                    }
+                    return const MyLocationPointer();
+                  },
+                ),
                 if (!_homeBloc.isSocketConnected)
                   LiquidGlassView(
                     opacity: 0,
@@ -254,22 +267,32 @@ class _ShipperWorkingViewState extends State<ShipperWorkingView>
       if (shopLocation != null) {
         final coor = shopLocation.coordinates;
         LatLng shopLatLng = LatLng(coor[1], coor[0]);
-        _deliveryBloc.shopSymbol = await _tspMapController.addSymbols(
+        // _deliveryBloc.shopSymbol = await _tspMapController.addSymbols(
+        //   shopLatLng,
+        //   ImagePath.waypoint,
+        // );
+        _deliveryBloc.shopSymbol = await _mapBloc.addSymbols(
           shopLatLng,
           ImagePath.waypoint,
         );
-        _tspMapController.fitCameraToLocation(shopLatLng);
+        // _tspMapController.fitCameraToLocation(shopLatLng);
+        _mapBloc.fitCameraToLocation(location: shopLatLng);
       }
     } else if (state is DeliveryArrivedShopIncompletedPkgState) {
       final shopLocation = state.shopLocation;
       if (shopLocation != null) {
         final coor = shopLocation.coordinates;
         LatLng shopLatLng = LatLng(coor[1], coor[0]);
-        _deliveryBloc.shopSymbol = await _tspMapController.addSymbols(
+        // _deliveryBloc.shopSymbol = await _tspMapController.addSymbols(
+        //   shopLatLng,
+        //   ImagePath.waypoint,
+        // );
+        _deliveryBloc.shopSymbol = await _mapBloc.addSymbols(
           shopLatLng,
           ImagePath.waypoint,
         );
-        _tspMapController.fitCameraToLocation(shopLatLng);
+        // _tspMapController.fitCameraToLocation(shopLatLng);
+        _mapBloc.fitCameraToLocation(location: shopLatLng);
       }
     } else if (state is GetRoutingState) {
       final resource = state.resource;
@@ -279,10 +302,14 @@ class _ShipperWorkingViewState extends State<ShipperWorkingView>
       } else if (resource.state == Result.success) {
         CustomDialog.hideLoadingDialog(context);
         await _drawRoute(resource.data);
-        _homeBloc.setTrackingMode(
+        // _homeBloc.setTrackingMode(
+        //   TrackingMode.navigation,
+        //   target: state.destination,
+        //   onDistanceThresholdReached: _onArrivedDestination,
+        // );
+        _mapBloc.setTrackingMode(
           TrackingMode.navigation,
           target: state.destination,
-          onDistanceThresholdReached: _onArrivedDestination,
         );
       } else if (resource.state == Result.error) {
         CustomDialog.hideLoadingDialog(context);
@@ -322,18 +349,24 @@ class _ShipperWorkingViewState extends State<ShipperWorkingView>
       await _clearAllRoute();
     } else if (state is DeliveryHubMarkerAddedState) {
       if (_deliveryBloc.hubSymbol != null) {
-        _mapCtrl?.removeSymbol(_deliveryBloc.hubSymbol!);
+        // _mapCtrl?.removeSymbol(_deliveryBloc.hubSymbol!);
+        _mapBloc.removeSymbol(_deliveryBloc.hubSymbol!);
       }
-      var symbol = await _tspMapController.addSymbols(
+      // var symbol = await _tspMapController.addSymbols(
+      //   state.coordinates,
+      //   ImagePath.iconWarehouse,
+      // );
+      var symbol = await _mapBloc.addSymbols(
         state.coordinates,
         ImagePath.iconWarehouse,
       );
       _deliveryBloc.hubSymbol = symbol;
-      _tspMapController.fitCameraToLocation(state.coordinates);
+      // _tspMapController.fitCameraToLocation(state.coordinates);
+      _mapBloc.fitCameraToLocation(location: state.coordinates);
     } else if (state is DeliveryDataChangedState) {
       if (state.event == DeliveryDataChangeEvent.hubSymbolChanged &&
           _deliveryBloc.hubSymbol != null) {
-        _mapCtrl?.onSymbolTapped
+        _mapBloc.state.mapCtrl?.onSymbolTapped
           ?..clear()
           ..add((symbol) {
             if (symbol.id == _deliveryBloc.hubSymbol?.id) {
@@ -347,7 +380,11 @@ class _ShipperWorkingViewState extends State<ShipperWorkingView>
     } else if (state is AcceptCombinePackageState) {
       final coor = _deliveryBloc.currentPackage!.shop!.coordinates!.coordinates;
       LatLng destination = LatLng(coor[1], coor[0]);
-      _deliveryBloc.shopSymbol = await _tspMapController.addSymbols(
+      // _deliveryBloc.shopSymbol = await _tspMapController.addSymbols(
+      //   destination,
+      //   ImagePath.waypoint,
+      // );
+      _deliveryBloc.shopSymbol = await _mapBloc.addSymbols(
         destination,
         ImagePath.waypoint,
       );
@@ -360,7 +397,11 @@ class _ShipperWorkingViewState extends State<ShipperWorkingView>
           break;
         case Result.success:
           CustomDialog.hideLoadingDialog(context);
-          _homeBloc.setTrackingMode(
+          // _homeBloc.setTrackingMode(
+          //   TrackingMode.navigation,
+          //   target: state.resource.data,
+          // );
+          _mapBloc.setTrackingMode(
             TrackingMode.navigation,
             target: state.resource.data,
           );
@@ -381,28 +422,33 @@ class _ShipperWorkingViewState extends State<ShipperWorkingView>
 
   Future<void> _drawRoute(RoutePath? routePath) async {
     SnapToRouteOptimization.reset();
-    await _tspMapController.calculateTspRoute(routePath, context);
+    // await _tspMapController.calculateTspRoute(routePath, context);
+    await _mapBloc.calculateTspRoute(routePath);
   }
 
   Future<void> _clearRoute() {
-    return _tspMapController.clearRoute();
+    // return _tspMapController.clearRoute();
+    return _mapBloc.clearRoute();
   }
 
   void _cancelReturningOrder() {
     _clearRoute();
-    _tspMapController.removeSymbol(_deliveryBloc.hubSymbol!);
+    // _tspMapController.removeSymbol(_deliveryBloc.hubSymbol!);
+    _mapBloc.removeSymbol(_deliveryBloc.hubSymbol!);
     _deliveryBloc.hubSymbol = null;
     _orderManagementBloc.selectedHub = null;
   }
 
   Future<void> _clearAllRoute() async {
-    await Future.wait([
-      _tspMapController.clearMap(),
-      _tspMapController.fitCameraToLocation(
-        _homeBloc.currentLocation!,
-        tilt: 0.0,
-      ),
-    ]);
+    // await Future.wait([
+    //   _tspMapController.clearMap(),
+    //   _tspMapController.fitCameraToLocation(
+    //     _homeBloc.currentLocation!,
+    //     tilt: 0.0,
+    //   ),
+    // ]);
+    await _mapBloc.clearMap();
+    _mapBloc.focusMyLocation();
   }
 
   Future<void> _removeMarkerAndRouting({required LatLng? geometry}) async {
@@ -414,7 +460,8 @@ class _ShipperWorkingViewState extends State<ShipperWorkingView>
     );
     if (marker == null) return;
 
-    await _tspMapController.removeSymbol(marker);
+    // await _tspMapController.removeSymbol(marker);
+    await _mapBloc.removeSymbol(marker);
     _ordersSymbol.remove(marker);
   }
 
@@ -431,35 +478,42 @@ class _ShipperWorkingViewState extends State<ShipperWorkingView>
                   _deliveryBloc.waypoints.elementAtOrNull(
                     order.sequenceInRoute,
                   ) ??
-                  _tspMapController.formatLatLng(
-                    order.coordinates!.coordinates,
-                  ),
+                  _mapBloc.formatLatLng(order.coordinates!.coordinates),
             )
             .toList();
 
     _ordersSymbol.clear();
     for (int i = 0; i < orderCoordinates.length; i++) {
-      final symbol = await _tspMapController.createDeliveryMarker(
+      // final symbol = await _tspMapController.createDeliveryMarker(
+      //   index: i,
+      //   geometry: orderCoordinates.elementAt(i),
+      // );
+      final symbol = await _mapBloc.createDeliveryMarker(
         index: i,
         geometry: orderCoordinates.elementAt(i),
       );
       _ordersSymbol.add(symbol);
     }
 
-    _mapCtrl?.onSymbolTapped
+    _mapBloc.state.mapCtrl?.onSymbolTapped
       ?..clear()
       ..add(_deliveryBloc.addDeliveryMarkerTap);
 
-    _homeBloc.setTrackingMode(
+    // _homeBloc.setTrackingMode(
+    //   TrackingMode.navigation,
+    //   target: orderCoordinates.first,
+    //   onDistanceThresholdReached: _onArrivedDestination,
+    // );
+    _mapBloc.setTrackingMode(
       TrackingMode.navigation,
       target: orderCoordinates.first,
-      onDistanceThresholdReached: _onArrivedDestination,
     );
   }
 
   void _handleAfterDeliveryCompleted() {
     Future.delayed(Durations.long2).then((_) => _paymentBloc.refreshWallet());
-    _homeBloc.setTrackingMode(TrackingMode.idle);
+    // _homeBloc.setTrackingMode(TrackingMode.idle);
+    _mapBloc.setTrackingMode(TrackingMode.idle);
 
     ConfettiOverlayEffect.show(context);
     CustomDialog.showSuccessDialog(
@@ -482,18 +536,24 @@ class _ShipperWorkingViewState extends State<ShipperWorkingView>
   void _handleStartPickUpOrders() async {
     Symbol? pickUpPkgMarker = _deliveryBloc.shopSymbol;
     if (pickUpPkgMarker != null) {
-      _tspMapController.removeSymbol(pickUpPkgMarker);
+      // _tspMapController.removeSymbol(pickUpPkgMarker);
+      _mapBloc.removeSymbol(pickUpPkgMarker);
     }
     LatLng destination = _deliveryBloc.packageResult!.shopCoor!;
-    _deliveryBloc.shopSymbol = await _tspMapController.addSymbols(
+    // _deliveryBloc.shopSymbol = await _tspMapController.addSymbols(
+    //   destination,
+    //   ImagePath.waypoint,
+    // );
+    _deliveryBloc.shopSymbol = await _mapBloc.addSymbols(
       destination,
       ImagePath.waypoint,
     );
-    _homeBloc.setTrackingMode(
-      TrackingMode.navigation,
-      target: destination,
-      onDistanceThresholdReached: _onArrivedDestination,
-    );
+    // _homeBloc.setTrackingMode(
+    //   TrackingMode.navigation,
+    //   target: destination,
+    //   onDistanceThresholdReached: _onArrivedDestination,
+    // );
+    _mapBloc.setTrackingMode(TrackingMode.navigation, target: destination);
   }
 
   void _handleContinueIncompletedPackage(ExistedPackageResponse existedPkg) {

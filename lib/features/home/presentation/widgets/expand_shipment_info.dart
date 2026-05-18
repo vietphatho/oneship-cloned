@@ -17,6 +17,7 @@ import 'package:oneship_mobile/features/delivery/data/const/package_enum.dart';
 import 'package:oneship_mobile/features/delivery/presentation/bloc/delivery_bloc.dart';
 import 'package:oneship_mobile/features/delivery/presentation/bloc/delivery_state.dart';
 import 'package:oneship_mobile/features/home/data/controller/map_controller/tsp_map_controller.dart';
+import 'package:oneship_mobile/features/map/presentation/bloc/map_bloc.dart';
 import 'package:oneship_mobile/features/order_management/presentation/bloc/order_management_bloc.dart';
 import 'package:oneship_mobile/features/order_management/presentation/bloc/order_scanning_bloc.dart';
 
@@ -319,6 +320,7 @@ class _ReturnToHubInfoState extends State<_ReturnToHubInfo> {
   final DeliveryBloc _deliveryBloc = getIt();
   final OrderManagementBloc _orderManagementBloc = getIt.get();
   final TspMapController _tspMapController = getIt.get();
+  final MapBloc _mapBloc = getIt.get();
 
   @override
   Widget build(BuildContext context) {
@@ -462,7 +464,10 @@ class _ReturnToHubInfoState extends State<_ReturnToHubInfo> {
   void _onCancelReturnHub() async {
     if (_deliveryBloc.hubSymbol != null) {
       var hubSymbol = _deliveryBloc.hubSymbol!;
-      _tspMapController
+      // _tspMapController
+      //   ..clearRoute()
+      //   ..removeSymbol(hubSymbol);
+      _mapBloc
         ..clearRoute()
         ..removeSymbol(hubSymbol);
     }

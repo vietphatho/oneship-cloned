@@ -12,6 +12,7 @@ import 'package:oneship_mobile/features/home/presentation/bloc/home_bloc.dart';
 import 'package:oneship_mobile/features/home/presentation/bloc/home_state.dart';
 import 'package:oneship_mobile/features/home/presentation/views/general_information.dart';
 import 'package:oneship_mobile/features/home/presentation/views/shipper_working_view.dart';
+import 'package:oneship_mobile/features/map/presentation/bloc/map_bloc.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
 class HomePage extends StatefulWidget {
@@ -23,6 +24,7 @@ class HomePage extends StatefulWidget {
 
 class _HomePageState extends State<HomePage> {
   final HomeBloc _homeBloc = getIt<HomeBloc>();
+  final MapBloc _mapBloc = getIt.get();
   final DeliveryBloc _deliveryBloc = getIt.get();
   final PackageAssignmentBloc _pkgAssignmentBloc = getIt.get();
 
@@ -71,12 +73,14 @@ class _HomePageState extends State<HomePage> {
             if (currentIndex != 1) {
               setState(() => currentIndex = 1);
             }
-            _homeBloc.setTrackingMode(TrackingMode.idle);
+            // _homeBloc.setTrackingMode(TrackingMode.idle);
+            _mapBloc.setTrackingMode(TrackingMode.idle);
             _deliveryBloc.checkActivePackage();
             _pkgAssignmentBloc.checkIncompletedPkg();
             WakelockPlus.enable();
           } else {
-            _homeBloc.stopLocationListener();
+            // _homeBloc.stopLocationListener();
+            _mapBloc.stopLocationListener();
             _deliveryBloc.resetDelivery();
             _pkgAssignmentBloc.reset();
             WakelockPlus.disable();
