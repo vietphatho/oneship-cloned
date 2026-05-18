@@ -1,8 +1,11 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:oneship_mobile/core/base/base_import_components.dart';
 import 'package:oneship_mobile/features/delivery_v2/data/models/response/get_orders_list_response.dart';
 import 'package:oneship_mobile/features/delivery_v2/domain/entities/coordinates_entity.dart';
+import 'package:oneship_mobile/features/order_management/data/constants/order_enum.dart';
 
 part 'order_entity.freezed.dart';
+part 'order_entity.g.dart';
 
 @freezed
 abstract class OrderEntity with _$OrderEntity {
@@ -32,6 +35,11 @@ abstract class OrderEntity with _$OrderEntity {
 
     @Default(0) int shippingFee,
   }) = _OrderEntity;
+
+  factory OrderEntity.fromJson(Map<String, dynamic> json) =>
+      _$OrderEntityFromJson(json);
+
+  Map<String, dynamic> toJson();
 
   factory OrderEntity.fromDto(OrderModel dto) {
     return OrderEntity(
@@ -65,4 +73,10 @@ abstract class OrderEntity with _$OrderEntity {
       shippingFee: dto.shippingFee ?? 0,
     );
   }
+}
+
+extension OrderEntityExt on OrderEntity {
+  OrderStatus get orderStatus =>
+      OrderStatus.values.firstWhereOrNull((e) => e.enumFromServer == status) ??
+      OrderStatus.unknown;
 }

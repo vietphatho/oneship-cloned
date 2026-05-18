@@ -9,12 +9,6 @@ import 'package:vietmap_flutter_gl/vietmap_flutter_gl.dart';
 class ValidateArrivedDestinationUseCase {
   ValidateArrivedDestinationUseCase();
 
-  // base on target location in LocationManager
-  // Future<bool> call({int limit = Constant.limitDistance}) async {
-  //   return await LocationManager.hasDistanceArrived(limit: limit);
-  // }
-
-  // base on param
   bool call({required LatLng desCoor, LatLng? curCoor}) {
     final currentCoor =
         kDebugMode ? desCoor : (curCoor ?? LocationManager.currentLocation);

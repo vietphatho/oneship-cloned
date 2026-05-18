@@ -3,6 +3,7 @@ import 'package:oneship_mobile/features/delivery_v2/data/models/response/shop_de
 import 'package:oneship_mobile/features/delivery_v2/domain/entities/coordinates_entity.dart';
 
 part 'shop_detail_entity.freezed.dart';
+part 'shop_detail_entity.g.dart';
 
 @freezed
 abstract class ShopDetailEntity with _$ShopDetailEntity {
@@ -13,6 +14,11 @@ abstract class ShopDetailEntity with _$ShopDetailEntity {
     String? phone,
     CoordinatesEntity? coordinates,
   }) = _ShopDetailEntity;
+
+  factory ShopDetailEntity.fromJson(Map<String, dynamic> json) =>
+      _$ShopDetailEntityFromJson(json);
+
+  Map<String, dynamic> toJson();
 
   factory ShopDetailEntity.fromDto(ShopDetail dto) {
     return ShopDetailEntity(

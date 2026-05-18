@@ -4,6 +4,7 @@ import 'package:oneship_mobile/features/delivery_v2/data/models/response/shop_de
 import 'package:oneship_mobile/features/delivery_v2/domain/entities/shop_detail_entity.dart';
 
 part 'assigned_package_entity.freezed.dart';
+part 'assigned_package_entity.g.dart';
 
 @freezed
 abstract class AssignedPackageEntity with _$AssignedPackageEntity {
@@ -41,6 +42,12 @@ abstract class AssignedPackageEntity with _$AssignedPackageEntity {
 
     String? message,
   }) = _AssignedPackageEntity;
+
+  factory AssignedPackageEntity.fromJson(Map<String, dynamic> json) =>
+      _$AssignedPackageEntityFromJson(json);
+
+  @override
+  Map<String, dynamic> toJson();
 
   factory AssignedPackageEntity.fromDto(AssignedPackage dto) {
     return AssignedPackageEntity(
