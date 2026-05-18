@@ -28,6 +28,7 @@ import 'package:oneship_mobile/features/delivery/data/models/response/transfered
 import 'package:oneship_mobile/features/delivery/domain/repository/delivery_repository.dart';
 import 'package:oneship_mobile/features/delivery/domain/usecases/get_current_location_use_case.dart';
 import 'package:oneship_mobile/features/delivery/domain/usecases/get_delivery_distance_limit_use_case.dart';
+import 'package:oneship_mobile/features/delivery/domain/usecases/open_google_map_use_case.dart';
 import 'package:oneship_mobile/features/delivery/domain/usecases/track_delivery_calling_use_case.dart';
 import 'package:oneship_mobile/features/delivery/domain/usecases/update_odr_shipping_status_use_case.dart';
 import 'package:oneship_mobile/features/delivery/domain/usecases/validate_arrived_destination_use_case.dart';
@@ -45,6 +46,7 @@ class DeliveryBloc extends Bloc<DeliveryEvent, DeliveryState> {
   final ValidateArrivedDestinationUseCase _validateArrivedDestinationUseCase;
   final GetCurrentLocationUseCase _getCurrentLocationUseCase;
   final UpdateOdrShippingStatusUseCase _updateOdrShippingStatusUseCase;
+  final OpenGoogleMapUseCase _openGoogleMapUseCase;
 
   DeliveryBloc(
     this._repository,
@@ -53,6 +55,7 @@ class DeliveryBloc extends Bloc<DeliveryEvent, DeliveryState> {
     this._validateArrivedDestinationUseCase,
     this._getCurrentLocationUseCase,
     this._updateOdrShippingStatusUseCase,
+    this._openGoogleMapUseCase,
   ) : super(const DeliveryInitState()) {
     //===== RESET EVENT =====
     on<DeliveryResetEvent>(_resetEvent);
@@ -75,6 +78,7 @@ class DeliveryBloc extends Bloc<DeliveryEvent, DeliveryState> {
     on<ConfirmCompleteDeliveryEvent>(_onConfirmCompleteDelivery);
     on<ContinueDeliveryEvent>(_continueDelivery);
     on<DeliveryUpdateCurrentShippingOdrEvent>(_onUpdateCurShippingOdrEvent);
+    on<DeliveryUpdateShippingOdrEvent>(_onUpdateShippingOrdEvent);
     on<DeliveryViewOrderDetailEvent>(_onViewOrderDetailEvent);
     on<DeliveryConfirmNonSequentialEvent>(_onConfirmNonSequentialEvent);
     on<DeliveryCancelNonSequentialEvent>(_onCancelNonSequentialEvent);
@@ -174,7 +178,15 @@ class DeliveryBloc extends Bloc<DeliveryEvent, DeliveryState> {
   List<OrderModel> _orderShippings = [];
   List<OrderModel> get orderShippings =>
       _orderShippings
-          .where((order) => order.orderStatus.isInDeliveryProcess)
+          .where(
+            (order) =>
+                ![
+                  OrderStatus.canceled,
+                  OrderStatus.delayed,
+                  OrderStatus.delivered,
+                  OrderStatus.unknown,
+                ].contains(order.orderStatus),
+          )
           .toList();
 
   List<LatLng> get waypoints =>
@@ -487,6 +499,37 @@ class DeliveryBloc extends Bloc<DeliveryEvent, DeliveryState> {
     }
   }
 
+  FutureOr<void> _onUpdateShippingOrdEvent(
+    DeliveryUpdateShippingOdrEvent event,
+    Emitter<DeliveryState> emit,
+  ) async {
+    OrderModel ord = event.order;
+
+    LatLng destination =
+        waypoints.elementAtOrNull(ord.sequenceInRoute) ??
+        ord.coordinates!.latLng!;
+
+    emit(
+      DeliveryUpdatedCurShippingOdrState(
+        Resource.loading(),
+        destination: destination,
+      ),
+    );
+
+    final res = await _updateOdrShippingStatusUseCase(
+      pkgId: _packageId!,
+      odrId: ord.orderId!,
+      curOdrStatus: ord.orderStatus,
+    );
+    emit(DeliveryUpdatedCurShippingOdrState(res, destination: destination));
+
+    if (res.state == Result.success) {
+      _packageStatus = PackageStatus.delivering;
+      _getRouting(destination);
+      _updateOrderStatus(OrderStatus.shipping, ord.orderId!);
+    }
+  }
+
   void _getRouting(LatLng destination) {
     add(GetRoutingEvent(destination));
   }
@@ -593,14 +636,8 @@ class DeliveryBloc extends Bloc<DeliveryEvent, DeliveryState> {
   FutureOr<void> _onViewOrderDetailEvent(
     DeliveryViewOrderDetailEvent event,
     Emitter<DeliveryState> emit,
-  ) async {
-    final order = event.order;
-    final desLocation = order.coordinates?.latLng;
-
-    // Nếu đang xem đúng order hiện tại thì bỏ qua
-    if (order.orderId == _currentOrder?.orderId || desLocation == null) return;
-
-    emit(DeliveryViewOrderDetailState(order));
+  ) {
+    emit(DeliveryViewOrderDetailState(event.order));
   }
 
   FutureOr<void> _onConfirmNonSequentialEvent(
@@ -624,10 +661,12 @@ class DeliveryBloc extends Bloc<DeliveryEvent, DeliveryState> {
     if (isArrived) {
       // Nếu trạng thái đơn là packed thì cập nhật shipping status
       if (event.order.orderStatus == OrderStatus.packed) {
-        final response = await _repository.updateShippingStatus(
-          _packageId!,
-          event.order.orderId!,
+        final response = await _updateOdrShippingStatusUseCase.call(
+          pkgId: _packageId!,
+          odrId: event.order.orderId!,
+          curOdrStatus: event.order.orderStatus,
         );
+
         if (response.state != Result.success) {
           emit(DeliveryConfirmedNonSequentialState(response));
           return;
@@ -718,11 +757,10 @@ class DeliveryBloc extends Bloc<DeliveryEvent, DeliveryState> {
       longitude: kDebugMode ? orderCoor?.longitude : newPosition!.longitude,
     );
     final response = await _repository.confirmCompleteDelivery(request);
-    if (response.state == Result.success) {
+
+    if (response.state == Result.success && orderCoor != null) {
       _updateOrderStatus(event.reasonType, _currentOrder!.orderId!);
-      emit(
-        ReturnOrderState(Resource.success(_currentOrder!.coordinates!.latLng!)),
-      );
+      emit(ReturnOrderState(Resource.success(orderCoor)));
     } else {
       emit(
         ReturnOrderState(
@@ -964,7 +1002,8 @@ class DeliveryBloc extends Bloc<DeliveryEvent, DeliveryState> {
         DeliveryDataChangeEvent.currentOrderChanged,
       ),
     );
-    add(GetRoutingEvent(order.coordinates!.latLng!));
+    // add(GetRoutingEvent(order.coordinates!.latLng!));
+    add(DeliveryUpdateShippingOdrEvent(order));
   }
 
   void confirmNonSequentialDelivery(OrderModel order) {
@@ -1019,5 +1058,9 @@ class DeliveryBloc extends Bloc<DeliveryEvent, DeliveryState> {
     } else if (_packageId != null && _currentOrder?.orderId != null) {
       add(DeliveryTrackCallingEvent(_currentOrder!.orderId!));
     }
+  }
+
+  void openGoogleMap({required LatLng destinationCoor}) {
+    _openGoogleMapUseCase.call(destinationCoor);
   }
 }

@@ -45,8 +45,8 @@ class TspMapController {
       _mapController!.addPolyline(
         PolylineOptions(
           geometry: routesGeometry,
-          polylineColor: Colors.blue,
-          polylineWidth: 6.0,
+          polylineColor: Colors.blueAccent,
+          polylineWidth: 10.0,
           polylineOpacity: 1,
         ),
       ),

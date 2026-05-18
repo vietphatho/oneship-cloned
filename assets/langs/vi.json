@@ -662,5 +662,6 @@
     "odr_status_cannot_progress": "Trạng thái đơn hàng đang là {}. Vui lòng khởi động lại ứng dụng để được sửa lỗi",
     "current_order_shipping_not_found": "Không tìm thấy đơn hàng nào trong túi hàng có trạng thái Đã đóng gói hoặc Đang giao hàng",
     "redirect": "Điều hướng",
-    "arrived": "Đã đến nơi"
+    "arrived": "Đã đến nơi",
+    "open_google_map": "Xem bằng Google Map"
 }

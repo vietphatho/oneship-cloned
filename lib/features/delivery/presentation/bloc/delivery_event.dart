@@ -103,6 +103,12 @@ class DeliveryUpdateCurrentShippingOdrEvent extends DeliveryEvent {
   const DeliveryUpdateCurrentShippingOdrEvent();
 }
 
+class DeliveryUpdateShippingOdrEvent extends DeliveryEvent {
+  final OrderModel order;
+
+  const DeliveryUpdateShippingOdrEvent(this.order);
+}
+
 class DeliveryAddHubMarkerEvent extends DeliveryEvent {
   final LatLng coordinates;
 

@@ -54,9 +54,9 @@ class Constant {
   static const double minDistanceToSyncLoc = 20; //m
   static const int minIntervalToSyncLoc = 240; //s
   static const int maxReceivingAssignedPkgs = 50;
-  static const double minDistanceToSnapRoute = 15;
+  static const double minDistanceToSnapRoute = 18;
   static const int minDurationToCalcDistance = 45;
-  static const double minDistanceToUpdateCamView = 120;
+  static const double minDistanceToUpdateCamView = 50;
 
   static const tpSwitchBoard = "0981191608";
 

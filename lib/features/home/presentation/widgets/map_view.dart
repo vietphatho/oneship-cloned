@@ -7,7 +7,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:oneship_mobile/core/constants/constant.dart';
 import 'package:oneship_mobile/core/themes/app_theme.dart';
-import 'package:oneship_mobile/core/utils/app_logger.dart';
 import 'package:oneship_mobile/di/injection_container.dart';
 import 'package:oneship_mobile/features/delivery/presentation/bloc/delivery_bloc.dart';
 import 'package:oneship_mobile/features/home/data/controller/map_controller/tsp_map_controller.dart';
@@ -63,6 +62,8 @@ class _MapViewState extends State<MapView> {
   @override
   void dispose() {
     _idleTimer?.cancel();
+    // _tspMapController.mapController?.dispose();
+    // _mapBloc.state.mapCtrl?.dispose();
     super.dispose();
   }
 
@@ -87,13 +88,13 @@ class _MapViewState extends State<MapView> {
       },
       child: BlocBuilder<MapBloc, MapState>(
         bloc: _mapBloc,
-        buildWhen:
-            (previous, current) =>
-                previous.trackCameraPosition != current.trackCameraPosition,
+        buildWhen: (previous, current) => false,
+        // previous.trackCameraPosition != current.trackCameraPosition,
         builder: (context, state) {
           return VietmapGL(
             rotateGesturesEnabled: true,
-            trackCameraPosition: state.trackCameraPosition,
+            // trackCameraPosition: state.trackCameraPosition,
+            trackCameraPosition: true,
             logoEnabled: false,
             compassEnabled: false,
             myLocationTrackingMode: MyLocationTrackingMode.none,
@@ -111,7 +112,6 @@ class _MapViewState extends State<MapView> {
   }
 
   void _onMapCreated(VietmapController controller) async {
-    AppLogger().log("Map created");
     _tspMapController.setMapController(controller);
 
     // refactor

@@ -63,7 +63,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
       return;
     }
 
-    if (lastHeading == 0.0 || (heading - lastHeading).abs() > 15) {
+    if (lastHeading == 0.0 || (heading - lastHeading).abs() > 10) {
       updateHeading(heading);
     }
   }
@@ -102,7 +102,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
         _lastSyncedLocation = location;
         _lastSyncedTime = DateTime.now();
         _compassSub = FlutterCompass.events
-            ?.throttleTime(const Duration(milliseconds: 3000))
+            ?.throttleTime(const Duration(milliseconds: 800))
             .listen(_onListenCompass);
         emit(HomeConnectionState(Resource.success(true)));
       } else {
@@ -187,17 +187,6 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
 
     if (_lastSyncedTime == null || _lastSyncedLocation == null) return true;
 
-    // final distance = Geolocator.distanceBetween(
-    //   oldLoc.latitude,
-    //   oldLoc.longitude,
-    //   newLoc.latitude,
-    //   newLoc.longitude,
-    // );
-
-    // if (distance < Constant.minDistanceToSyncLoc) {
-    //   return false;
-    // }
-
     final timeDiff = now.difference(_lastSyncedTime!).inSeconds;
 
     return timeDiff >= Constant.minIntervalToSyncLoc;
@@ -228,10 +217,6 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
       onCameraUpdated: () {
         final tspMap = getIt<TspMapController>();
 
-        // var currentHeading = tspMap.mapController?.cameraPosition?.bearing ?? 0;
-        // final d = (_lastHeading - currentHeading + 180) % 360 - 180;
-        // if (d.abs() < 3) return;
-
         tspMap.mapController?.animateCamera(
           CameraUpdate.newCameraPosition(
             CameraPosition(
@@ -251,27 +236,6 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
         if (_shouldSync(oldLocation, newLocation)) {
           add(UpdateCoordinatesEvent(newLocation));
         }
-
-        // if (mode != TrackingMode.idle) {
-        //   _keepCurrentLocationInsideMap(newLocation);
-        // }
-
-        // if (target != null && onDistanceThresholdReached != null) {
-        //   final distance = Geolocator.distanceBetween(
-        //     newLocation.latitude,
-        //     newLocation.longitude,
-        //     target.latitude,
-        //     target.longitude,
-        //   );
-
-        //   if (distance <= Constant.limitDistance && !_isArrivedAtDestination) {
-        //     _isArrivedAtDestination = true;
-        //     AppLogger().log(
-        //       "🎯 arrived at destination (distance: $distance m)",
-        //     );
-        //     onDistanceThresholdReached.call();
-        //   }
-        // }
       },
     );
   }

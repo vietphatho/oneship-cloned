@@ -20,8 +20,8 @@ class SnapToRouteOptimization {
       LatLng bestPoint = gps;
       int bestIndex = lastSnappedIndex;
 
-      final start = max(0, lastSnappedIndex - 20);
-      final end = min(route.length - 2, lastSnappedIndex + 50);
+      final start = max(0, lastSnappedIndex - 15);
+      final end = min(route.length - 2, lastSnappedIndex + 40);
 
       for (int i = start; i <= end; i++) {
         final p = _closestPointOnSegment(gps, route[i], route[i + 1]);

@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
+import 'package:oneship_mobile/core/base/base_import_components.dart';
+import 'package:oneship_mobile/core/constants/constant.dart';
 import 'package:oneship_mobile/features/map/domain/use_cases/focus_destination_use_case.dart';
 import 'package:oneship_mobile/features/map/presentation/bloc/map_event.dart';
 import 'package:oneship_mobile/features/map/presentation/bloc/map_state.dart';
@@ -12,16 +14,17 @@ class MapBloc extends Bloc<MapEvent, MapState> {
   MapBloc(this._focusDestinationUseCase) : super(MapState()) {
     on<FocusToMyLocation>(_onFocusToMyLocationEvent);
     on<SetMapCtrlEvent>(_onSetMapCtrl);
+    on<UpdateTrackingCameraPositionEvent>(_onSetTrackingCameraPosEvent);
   }
 
   final FocusDestinationUseCase _focusDestinationUseCase;
 
-  FutureOr<void> _onFocusToMyLocationEvent(
+  Future<void> _onFocusToMyLocationEvent(
     FocusToMyLocation event,
     Emitter<MapState> emit,
-  ) {
+  ) async {
     // emit(state.copyWith(mapAction: MapActionType.focusMyLocation));
-    // emit(state.copyWith(mapAction: MapActionType.none));
+    emit(state.copyWith(trackCameraPosition: true));
     if (state.mapCtrl != null) {
       _focusDestinationUseCase.call(
         mapCtrl: state.mapCtrl!,
@@ -29,6 +32,15 @@ class MapBloc extends Bloc<MapEvent, MapState> {
         bearing: event.bearing,
       );
     }
+    await Future.delayed(Constant.animatedMapCameraDur + Durations.medium2);
+    emit(state.copyWith(trackCameraPosition: false));
+  }
+
+  FutureOr<void> _onSetTrackingCameraPosEvent(
+    UpdateTrackingCameraPositionEvent event,
+    Emitter<MapState> emit,
+  ) {
+    emit(state.copyWith(trackCameraPosition: event.isEnable));
   }
 
   FutureOr<void> _onSetMapCtrl(SetMapCtrlEvent event, Emitter<MapState> emit) {

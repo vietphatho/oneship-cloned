@@ -291,7 +291,7 @@ class _ShipperWorkingViewState extends State<ShipperWorkingView>
     } else if (state is ViewDetailsCombineOrderState) {
       MergePkgsConfirmDialog.show(context);
     } else if (state is DeliveryViewOrderDetailState) {
-      NonSequentialDeliveryDialog.show(context, order: state.order);
+      NonSequentialDeliveryDialog.show(context);
     } else if (state is DeliveryConfirmedNonSequentialState) {
       switch (state.resource.state) {
         case Result.loading:
@@ -317,6 +317,7 @@ class _ShipperWorkingViewState extends State<ShipperWorkingView>
     } else if (state is ReturnOrderState) {
       if (state.resource.state == Result.success) {
         await _removeMarkerAndRouting(geometry: state.resource.data);
+        _deliveryBloc.fetchCanceledOrders();
       }
     } else if (state is DeliveryResetState) {
       await _clearAllRoute();

@@ -190,12 +190,12 @@ extension TrackingModeX on TrackingMode {
   static final _mapAndroidLocationSettings = {
     TrackingMode.navigation: AndroidSettings(
       accuracy: LocationAccuracy.best,
-      intervalDuration: const Duration(seconds: 2),
-      distanceFilter: 5,
+      intervalDuration: const Duration(seconds: 1),
+      distanceFilter: 4,
     ),
     TrackingMode.idle: AndroidSettings(
       accuracy: LocationAccuracy.low,
-      intervalDuration: const Duration(seconds: 15),
+      intervalDuration: const Duration(seconds: 10),
       distanceFilter: 15,
     ),
   };
@@ -203,7 +203,7 @@ extension TrackingModeX on TrackingMode {
   static final _mapAppleLocationSettings = {
     TrackingMode.navigation: AppleSettings(
       accuracy: LocationAccuracy.best,
-      distanceFilter: 5,
+      distanceFilter: 4,
       pauseLocationUpdatesAutomatically: true,
       activityType: ActivityType.otherNavigation,
       showBackgroundLocationIndicator: true,
