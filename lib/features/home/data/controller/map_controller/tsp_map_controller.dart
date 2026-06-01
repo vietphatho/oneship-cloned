@@ -45,8 +45,17 @@ class TspMapController {
       _mapController!.addPolyline(
         PolylineOptions(
           geometry: routesGeometry,
-          polylineColor: Colors.blueAccent,
-          polylineWidth: 10.0,
+          polylineColor: AppColors.neutral1,
+          polylineWidth: AppDimensions.routeStrokeWidth,
+          polylineOpacity: 1,
+          polylineGapWidth: AppDimensions.routeWidth,
+        ),
+      ),
+      _mapController!.addPolyline(
+        PolylineOptions(
+          geometry: routesGeometry,
+          polylineColor: AppColors.routeLineColor,
+          polylineWidth: AppDimensions.routeWidth,
           polylineOpacity: 1,
         ),
       ),
@@ -202,7 +211,7 @@ class TspMapController {
     try {
       final coordinates = routePath?.points?.coordinates ?? [];
       final routesGeometry =
-          coordinates.map((coor) => formatLatLng(coor)).toList();
+          coordinates.map((coor) => _formatLatLng(coor)).toList();
       _currentRoute = routesGeometry;
       await _drawSingleColorRoute(routesGeometry);
     } catch (e) {
@@ -220,6 +229,7 @@ class TspMapController {
   Future<Symbol> createDeliveryMarker({
     required int index,
     required LatLng geometry,
+    String? ordId,
   }) async {
     final bytes = await ImageHandler.createNumberMarker(number: index + 1);
     await _mapController?.addImage("destination_$index", bytes);
@@ -229,32 +239,33 @@ class TspMapController {
         iconImage: "destination_$index",
         iconSize: 0.25,
       ),
+      {"ordId": ordId},
     );
   }
 
-  Future<void> fitCameraToLocation(
-    LatLng location, {
-    double bearing = 0.0,
-    double tilt = 0.0,
-  }) async {
-    await _mapController?.animateCamera(
-      CameraUpdate.newCameraPosition(
-        CameraPosition(
-          target: location,
-          zoom: Constant.defaultMapZoomValue,
-          bearing: bearing,
-          tilt: _mapController?.cameraPosition?.tilt ?? 0.0,
-        ),
-      ),
-      duration: Constant.animatedMapCameraDur,
-    );
-  }
+  // Future<void> fitCameraToLocation(
+  //   LatLng location, {
+  //   double bearing = 0.0,
+  //   double tilt = 0.0,
+  // }) async {
+  //   await _mapController?.animateCamera(
+  //     CameraUpdate.newCameraPosition(
+  //       CameraPosition(
+  //         target: location,
+  //         zoom: Constant.defaultMapZoomValue,
+  //         bearing: bearing,
+  //         tilt: _mapController?.cameraPosition?.tilt ?? 0.0,
+  //       ),
+  //     ),
+  //     duration: Constant.animatedMapCameraDur,
+  //   );
+  // }
 
   Future<void> removeSymbol(Symbol symbol) async {
     await _mapController!.removeSymbol(symbol);
   }
 
-  LatLng formatLatLng(List<double> coordinates) {
+  LatLng _formatLatLng(List<double> coordinates) {
     return LatLng(coordinates[1], coordinates[0]);
   }
 

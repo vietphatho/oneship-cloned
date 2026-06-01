@@ -1,0 +1,287 @@
+{
+  "distance": 1282.428025,
+  "weight": 258.916,
+  "time": 258916,
+  "transfers": 0,
+  "points_encoded": false,
+  "bbox": [
+    106.64768,
+    10.79818,
+    106.65451,
+    10.80196
+  ],
+  "points": {
+    "type": "LineString",
+    "coordinates": [
+      [
+        106.65363,
+        10.79818
+      ],
+      [
+        106.65372,
+        10.799
+      ],
+      [
+        106.65381,
+        10.80013
+      ],
+      [
+        106.65393,
+        10.80131
+      ],
+      [
+        106.65427,
+        10.80128
+      ],
+      [
+        106.6545,
+        10.80126
+      ],
+      [
+        106.6545,
+        10.80132
+      ],
+      [
+        106.65451,
+        10.80139
+      ],
+      [
+        106.6533,
+        10.80151
+      ],
+      [
+        106.65259,
+        10.80157
+      ],
+      [
+        106.65167,
+        10.80165
+      ],
+      [
+        106.65083,
+        10.80172
+      ],
+      [
+        106.65009,
+        10.80178
+      ],
+      [
+        106.64964,
+        10.80182
+      ],
+      [
+        106.6477,
+        10.80196
+      ],
+      [
+        106.64768,
+        10.80184
+      ],
+      [
+        106.64824,
+        10.80181
+      ],
+      [
+        106.64815,
+        10.80162
+      ]
+    ]
+  },
+  "snapped_waypoints": {
+    "type": "LineString",
+    "coordinates": [
+      [
+        106.65363,
+        10.79818
+      ],
+      [
+        106.64815,
+        10.80162
+      ]
+    ]
+  },
+  "instructions": [
+    {
+      "distance": 91.464653,
+      "heading": 6,
+      "sign": 0,
+      "interval": [
+        0,
+        1
+      ],
+      "text": "tiếp tục",
+      "time": 22000,
+      "street_name": "",
+      "last_heading": 6.03
+    },
+    {
+      "distance": 126,
+      "heading": 0,
+      "sign": 0,
+      "interval": [
+        1,
+        2
+      ],
+      "text": "tiếp tục",
+      "time": 30240,
+      "street_name": "",
+      "last_heading": null
+    },
+    {
+      "distance": 132,
+      "heading": 0,
+      "sign": 0,
+      "interval": [
+        2,
+        3
+      ],
+      "text": "tiếp tục",
+      "time": 32000,
+      "street_name": "",
+      "last_heading": null
+    },
+    {
+      "distance": 63,
+      "heading": 0,
+      "sign": 2,
+      "interval": [
+        3,
+        5
+      ],
+      "text": "rẽ phải vào Cộng Hòa",
+      "time": 16936,
+      "street_name": "Cộng Hòa",
+      "last_heading": null
+    },
+    {
+      "distance": 772,
+      "heading": 0,
+      "sign": -8,
+      "interval": [
+        5,
+        14
+      ],
+      "text": "quay đầu xe vào Cộng Hòa",
+      "time": 138474,
+      "street_name": "Cộng Hòa",
+      "last_heading": null
+    },
+    {
+      "distance": 75,
+      "heading": 0,
+      "sign": -8,
+      "interval": [
+        14,
+        16
+      ],
+      "text": "quay đầu xe vào Cộng Hòa",
+      "time": 11000,
+      "street_name": "Cộng Hòa",
+      "last_heading": null
+    },
+    {
+      "distance": 22.963372,
+      "heading": 0,
+      "sign": 2,
+      "interval": [
+        16,
+        17
+      ],
+      "text": "rẽ phải vào Hẻm 134 Hoàng Hoa Thám",
+      "time": 8266,
+      "street_name": "Hẻm 134 Hoàng Hoa Thám",
+      "last_heading": null
+    },
+    {
+      "distance": 0,
+      "heading": 0,
+      "sign": 4,
+      "interval": [
+        17,
+        17
+      ],
+      "text": "Kết thúc!",
+      "time": 0,
+      "street_name": "Hẻm 134 Hoàng Hoa Thám",
+      "last_heading": null
+    }
+  ],
+  "annotations": {
+    "congestion_distance": [
+      {
+        "value": 349.464653,
+        "first": 0,
+        "last": 3
+      },
+      {
+        "value": 38,
+        "first": 3,
+        "last": 4
+      },
+      {
+        "value": 531,
+        "first": 4,
+        "last": 12
+      },
+      {
+        "value": 266,
+        "first": 12,
+        "last": 14
+      },
+      {
+        "value": 97.963371,
+        "first": 14,
+        "last": 17
+      }
+    ],
+    "congestion": [
+      {
+        "value": "low",
+        "first": 0,
+        "last": 3
+      },
+      {
+        "value": "heavy",
+        "first": 3,
+        "last": 4
+      },
+      {
+        "value": "low",
+        "first": 4,
+        "last": 12
+      },
+      {
+        "value": "moderate",
+        "first": 12,
+        "last": 14
+      },
+      {
+        "value": "low",
+        "first": 14,
+        "last": 17
+      }
+    ],
+    "history_speed": {
+      "avgSpeedEdgeKey": {
+        "1029254": 30.24,
+        "1029257": 21.951517,
+        "1033772": 31.68,
+        "1037169": 8.266814,
+        "1038283": 8.333333,
+        "1038355": 19,
+        "1038563": 0.63,
+        "1038798": 27,
+        "1038801": 7,
+        "1039224": 9.875,
+        "1039438": 12.75,
+        "1039686": 11.625,
+        "1039960": 9.222222,
+        "1040250": 6.125,
+        "1040341": 7.75,
+        "1040394": 108.5,
+        "1041012": 3.12
+      },
+      "trafficCount": {}
+    }
+  }
+}

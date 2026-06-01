@@ -67,8 +67,13 @@ class OrderManagementRepositoryImpl extends OrderManagementRepository {
   }
 
   @override
-  Future<Resource> returnOrdersToHub(ReturnOrdersRequest requestBody) {
-    return request(() => _api.returnOrdersToHub(requestBody));
+  Future<Resource> returnOrdersToHub({
+    required String hubId,
+    required ReturnOrdersRequest requestBody,
+  }) {
+    return request(
+      () => _api.returnOrdersToHub(hubId: hubId, body: requestBody),
+    );
   }
 
   @override

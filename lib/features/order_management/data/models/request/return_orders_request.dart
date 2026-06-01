@@ -7,7 +7,6 @@ part 'return_orders_request.g.dart';
 abstract class ReturnOrdersRequest with _$ReturnOrdersRequest {
   const factory ReturnOrdersRequest({
     @JsonKey(name: "orderIds") List<String>? orderIds,
-    @JsonKey(name: "hubId") String? hubId,
     @JsonKey(name: "latitude") double? latitude,
     @JsonKey(name: "longitude") double? longitude,
   }) = _ReturnOrdersRequest;

@@ -1,6 +1,5 @@
 import 'package:oneship_mobile/core/base/resource.dart';
 import 'package:oneship_mobile/features/user/data/models/response/check_document_result.dart';
-import 'package:vietmap_flutter_gl/vietmap_flutter_gl.dart';
 
 abstract class HomeState {}
 
@@ -22,18 +21,6 @@ class IndexBottomState extends HomeState {
   final int indexBottom;
 
   IndexBottomState(this.indexBottom);
-}
-
-class UserHeadingState extends HomeState {
-  final double heading;
-
-  UserHeadingState(this.heading);
-}
-
-class UserLocationState extends HomeState {
-  final LatLng curPos;
-
-  UserLocationState(this.curPos);
 }
 
 class HomeExportedLogsState extends HomeState {

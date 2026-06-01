@@ -29,7 +29,10 @@ abstract class OrderManagementRepository extends BaseRepository {
     int? limit,
   });
 
-  Future<Resource> returnOrdersToHub(ReturnOrdersRequest requestBody);
+  Future<Resource> returnOrdersToHub({
+    required String hubId,
+    required ReturnOrdersRequest requestBody,
+  });
 
   Future<Resource<GetPackagesListResponse>> getOrderPackagesList(
     String batchId, {

@@ -77,6 +77,7 @@ class _DeliveryInfo extends StatelessWidget {
               ],
             ),
           ),
+          AppSpacing.horizontal(AppDimensions.smallSpacing),
           Container(
             padding: AppDimensions.xSmallPaddingAll,
             decoration: BoxDecoration(

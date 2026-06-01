@@ -1,8 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_compass/flutter_compass.dart';
 import 'package:injectable/injectable.dart';
 import 'package:oneship_mobile/core/base/models/user_manager.dart';
 import 'package:oneship_mobile/core/base/resource.dart';
@@ -12,26 +10,20 @@ import 'package:oneship_mobile/core/constants/error_code.dart';
 import 'package:oneship_mobile/core/constants/result.dart';
 import 'package:oneship_mobile/core/services/location_manager.dart';
 import 'package:oneship_mobile/core/utils/app_logger.dart';
-import 'package:oneship_mobile/core/utils/snap_to_route_optimization.dart';
 import 'package:oneship_mobile/di/injection_container.dart';
-import 'package:oneship_mobile/features/home/data/controller/map_controller/tsp_map_controller.dart';
 import 'package:oneship_mobile/features/home/data/models/request/update_availability_status_request.dart';
 import 'package:oneship_mobile/features/home/data/repository/home_repository.dart';
 import 'package:oneship_mobile/features/home/presentation/bloc/home_event.dart';
 import 'package:oneship_mobile/features/home/presentation/bloc/home_state.dart';
 import 'package:oneship_mobile/features/user/data/models/response/check_document_result.dart';
-import 'package:rxdart/rxdart.dart';
 import 'package:vietmap_flutter_gl/vietmap_flutter_gl.dart';
 
 @lazySingleton
 class HomeBloc extends Bloc<HomeEvent, HomeState> {
   final HomeRepository _homeRepository;
+
   bool _isSocketConnected = false;
   bool get isSocketConnected => _isSocketConnected;
-
-  // bool _isArrivedAtDestination = false;
-
-  LatLng? get currentLocation => LocationManager.currentLocation;
 
   int _indexBottom = 0;
   int get indexBottom => _indexBottom;
@@ -39,38 +31,15 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
   DateTime? _lastSyncedTime;
   LatLng? _lastSyncedLocation;
 
-  double _lastHeading = 0.0;
-  double get lastHeading => _lastHeading;
-
   String get userId => getIt<UserManager>().currentUser!.id!;
-
-  StreamSubscription? _compassSub;
 
   HomeBloc(this._homeRepository)
     : super(HomeConnectionState(Resource.success(false))) {
     on<ChangeOperatingStatus>(_changeConnection);
     on<UpdateCoordinatesEvent>(_updateCoordinates);
     on<NavigateIndexBottomEvent>(_navigateIndexBottom);
-    on<UpdateUserHeading>(_updateUserHeading);
-    on<UpdateUserLocationEvent>(_updateUserLocation);
     on<HomeCheckingUserProfileEvent>(_onCheckUserProfile);
     on<HomeExportLogsEvent>(_onExportLogs);
-  }
-
-  void _onListenCompass(CompassEvent event) {
-    final heading = event.heading;
-    if (heading == null || !_isSocketConnected) {
-      return;
-    }
-
-    if (lastHeading == 0.0 || (heading - lastHeading).abs() > 10) {
-      updateHeading(heading);
-    }
-  }
-
-  void _updateUserHeading(UpdateUserHeading event, Emitter emit) {
-    _lastHeading = event.heading;
-    emit(UserHeadingState(_lastHeading));
   }
 
   void _navigateIndexBottom(NavigateIndexBottomEvent event, Emitter emit) {
@@ -101,9 +70,6 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
         _isSocketConnected = true;
         _lastSyncedLocation = location;
         _lastSyncedTime = DateTime.now();
-        _compassSub = FlutterCompass.events
-            ?.throttleTime(const Duration(milliseconds: 800))
-            .listen(_onListenCompass);
         emit(HomeConnectionState(Resource.success(true)));
       } else {
         _isSocketConnected = false;
@@ -119,7 +85,6 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
       }
     } else {
       LocationManager.stopStream();
-      stopCompass();
       _isSocketConnected = false;
 
       UpdateAvailabilityStatusRequest request =
@@ -130,18 +95,6 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
       _homeRepository.updateAvalabilityStatus(request);
       emit(HomeConnectionState(Resource.success(false)));
     }
-  }
-
-  FutureOr<void> _updateUserLocation(
-    UpdateUserLocationEvent event,
-    Emitter<HomeState> emit,
-  ) {
-    final TspMapController tspMapController = getIt.get();
-    final snapped = SnapToRouteOptimization.snap(
-      gps: event.curPos,
-      route: tspMapController.currentRoute,
-    );
-    emit(UserLocationState(snapped));
   }
 
   Future<void> _updateCoordinates(
@@ -182,7 +135,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
     }
   }
 
-  bool _shouldSync(LatLng oldLoc, LatLng newLoc) {
+  bool _shouldSync(LatLng newLoc) {
     final now = DateTime.now();
 
     if (_lastSyncedTime == null || _lastSyncedLocation == null) return true;
@@ -204,53 +157,10 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
     add(NavigateIndexBottomEvent(index));
   }
 
-  void setTrackingMode(
-    TrackingMode mode, {
-    LatLng? target,
-    VoidCallback? onDistanceThresholdReached,
-  }) async {
-    AppLogger().log("⚙️ change location settings to: $mode");
-    // _isArrivedAtDestination = false;
-
-    LocationManager.listenGeolocator(
-      mode: mode,
-      onCameraUpdated: () {
-        final tspMap = getIt<TspMapController>();
-
-        tspMap.mapController?.animateCamera(
-          CameraUpdate.newCameraPosition(
-            CameraPosition(
-              target: currentLocation!,
-              bearing: _lastHeading,
-              zoom:
-                  tspMap.mapController?.cameraPosition?.zoom ??
-                  Constant.defaultMapZoomValue,
-              tilt: tspMap.mapController?.cameraPosition?.tilt ?? 0.0,
-            ),
-          ),
-          duration: Constant.animatedMapCameraDur,
-        );
-      },
-      onChanged: (oldLocation, newLocation) async {
-        add(UpdateUserLocationEvent(newLocation));
-        if (_shouldSync(oldLocation, newLocation)) {
-          add(UpdateCoordinatesEvent(newLocation));
-        }
-      },
-    );
-  }
-
-  void stopLocationListener() {
-    LocationManager.removeListener();
-  }
-
-  void stopCompass() {
-    _compassSub?.cancel();
-    _compassSub = null;
-  }
-
-  void updateHeading(double heading) {
-    add(UpdateUserHeading(heading));
+  void syncCurLocation(LatLng coordinates) {
+    if (_shouldSync(coordinates)) {
+      add(UpdateCoordinatesEvent(coordinates));
+    }
   }
 
   void exportLog(DateTime date) {

@@ -21,13 +21,13 @@ class PolylineArrowUtils {
   // Zoom configs: (maxZoom, intervalMeters, iconSize)
   // Increased intervals to reduce arrow density
   static const List<_ZoomConfig> _zoomConfigs = [
-    _ZoomConfig(8, 7000, 0.05), // 50km interval at very low zoom
-    _ZoomConfig(10, 3500, 0.06), // 20km interval
-    _ZoomConfig(12, 1750, 0.06), // 10km interval
-    _ZoomConfig(14, 875, 0.07), // 5km interval
-    _ZoomConfig(16, 437, 0.07), // 2km interval
-    _ZoomConfig(18, 218, 0.08), // 1km interval
-    _ZoomConfig(20, 109, 0.08), // 500m interval
+    _ZoomConfig(8, 7000, 0.2), // 50km interval at very low zoom
+    _ZoomConfig(10, 2000, 0.25), // 20km interval
+    _ZoomConfig(12, 1200, 0.25), // 10km interval
+    _ZoomConfig(14, 800, 0.25), // 5km interval
+    _ZoomConfig(16, 300, 0.25), // 2km interval
+    _ZoomConfig(18, 150, 0.25), // 1km interval
+    _ZoomConfig(20, 100, 0.3), // 500m interval
   ];
 
   static const double _defaultInterval = 200; // 200m for very high zoom
@@ -45,7 +45,7 @@ class PolylineArrowUtils {
 
   static double getArrowSizeForZoom(double zoom) {
     for (final config in _zoomConfigs) {
-      if (zoom <= config.maxZoom) return config.iconSize - 0.02;
+      if (zoom <= config.maxZoom) return config.iconSize;
     }
     return _defaultIconSize;
   }

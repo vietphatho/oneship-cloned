@@ -4,6 +4,7 @@ import 'package:oneship_mobile/core/base/components/custom_dialog.dart';
 import 'package:oneship_mobile/core/base/models/user_manager.dart';
 import 'package:oneship_mobile/core/constants/enum_type.dart';
 import 'package:oneship_mobile/core/constants/result.dart';
+import 'package:oneship_mobile/core/services/location_manager.dart';
 import 'package:oneship_mobile/core/size/text_size.dart';
 import 'package:oneship_mobile/core/themes/app_theme.dart';
 import 'package:oneship_mobile/core/utils/image_path.dart';
@@ -127,8 +128,8 @@ class _BottomHomeStatusState extends State<BottomHomeStatus> {
     //   bearing: _homeBloc.lastHeading,
     // );
     _mapBloc.focusMyLocation(
-      myLocation: _homeBloc.currentLocation!,
-      bearing: _homeBloc.lastHeading,
+      myLocation: LocationManager.currentLocation!,
+      bearing: _mapBloc.state.curHeading,
     );
   }
 

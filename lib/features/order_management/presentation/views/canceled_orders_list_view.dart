@@ -11,6 +11,7 @@ import 'package:oneship_mobile/core/utils/image_path.dart';
 import 'package:oneship_mobile/di/injection_container.dart';
 import 'package:oneship_mobile/features/delivery/data/models/response/get_orders_list_response.dart';
 import 'package:oneship_mobile/features/delivery/presentation/bloc/delivery_bloc.dart';
+import 'package:oneship_mobile/features/delivery/presentation/bloc/delivery_state.dart';
 import 'package:oneship_mobile/features/home/data/controller/map_controller/tsp_map_controller.dart';
 import 'package:oneship_mobile/features/home/presentation/bloc/home_bloc.dart';
 import 'package:oneship_mobile/features/order_management/presentation/bloc/order_management_bloc.dart';
@@ -43,74 +44,80 @@ class _CanceledOrdersListViewState extends State<CanceledOrdersListView> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocConsumer(
-      listener: _handleListener,
-      bloc: _orderManagementBloc,
-      buildWhen: (_, state) => state is OrderManagementReturnedOrdersState,
-      builder: (context, state) {
-        if (_orders.isEmpty) {
-          return const EmptyDataWidget(
-            title: "empty_order",
-            assetPath: ImagePath.iconPackageOrder,
-            message: "empty_order_message",
-          );
-        }
+    return BlocBuilder<DeliveryBloc, DeliveryState>(
+      bloc: _deliveryBloc,
+      buildWhen: (_, state) => state is GetFailedOrdersHistoryState,
+      builder: (context, deliveryState) {
+        return BlocConsumer(
+          listener: _handleListener,
+          bloc: _orderManagementBloc,
+          buildWhen: (_, state) => state is OrderManagementReturnedOrdersState,
+          builder: (context, state) {
+            if (_orders.isEmpty) {
+              return const EmptyDataWidget(
+                title: "empty_order",
+                assetPath: ImagePath.iconPackageOrder,
+                message: "empty_order_message",
+              );
+            }
 
-        return Column(
-          children: [
-            GestureDetector(
-              onTap: _onSelectedAll,
-              behavior: HitTestBehavior.opaque,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppDimensions.xLargeSpacing,
-                  vertical: AppDimensions.xSmallSpacing,
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    CustomText(
-                      text: "select_all_orders".tr(),
-                      textStyle: AppTextStyles.bodyMedium,
-                      color: AppColors.neutral5,
+            return Column(
+              children: [
+                GestureDetector(
+                  onTap: _onSelectedAll,
+                  behavior: HitTestBehavior.opaque,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppDimensions.xLargeSpacing,
+                      vertical: AppDimensions.xSmallSpacing,
                     ),
-                    CustomRadioButton(
-                      value: _isAllSelected,
-                      onChanged: (value) => _onSelectedAll(),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        CustomText(
+                          text: "select_all_orders".tr(),
+                          textStyle: AppTextStyles.bodyMedium,
+                          color: AppColors.neutral5,
+                        ),
+                        CustomRadioButton(
+                          value: _isAllSelected,
+                          onChanged: (value) => _onSelectedAll(),
+                        ),
+                      ],
                     ),
-                  ],
+                  ),
                 ),
-              ),
-            ),
-            Expanded(
-              child: ListView.builder(
-                itemCount: _orders.length,
-                itemBuilder:
-                    (context, index) => ItemCanceledOrderCard(
-                      order: _orders[index],
-                      isSelected: _selectedOrders.contains(_orders[index]),
-                      onChanged:
-                          (isSelected) => _onSelected(
-                            isSelected: isSelected,
-                            order: _orders[index],
-                          ),
+                Expanded(
+                  child: ListView.builder(
+                    itemCount: _orders.length,
+                    itemBuilder:
+                        (context, index) => ItemCanceledOrderCard(
+                          order: _orders[index],
+                          isSelected: _selectedOrders.contains(_orders[index]),
+                          onChanged:
+                              (isSelected) => _onSelected(
+                                isSelected: isSelected,
+                                order: _orders[index],
+                              ),
+                        ),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppDimensions.mediumSpacing,
                     ),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppDimensions.mediumSpacing,
+                  ),
                 ),
-              ),
-            ),
-            BlocBuilder(
-              bloc: _deliveryBloc,
-              builder: (context, state) {
-                return _Footer(
-                  isActive: _selectedOrders.isNotEmpty,
-                  isReadyToHub: _deliveryBloc.hubSymbol != null,
-                  onViewRoute: _onViewHub,
-                );
-              },
-            ),
-          ],
+                BlocBuilder(
+                  bloc: _deliveryBloc,
+                  builder: (context, state) {
+                    return _Footer(
+                      isActive: _selectedOrders.isNotEmpty,
+                      isReadyToHub: _deliveryBloc.hubSymbol != null,
+                      onViewRoute: _onViewHub,
+                    );
+                  },
+                ),
+              ],
+            );
+          },
         );
       },
     );

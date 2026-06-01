@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:oneship_mobile/core/constants/constant.dart';
 import 'package:oneship_mobile/core/constants/enum_type.dart';
@@ -15,8 +16,8 @@ class LocationManager {
   static LatLng? get currentLocation => _currentLocation;
 
   static TrackingMode? _mode;
-  static Function(LatLng oldLocation, LatLng newLocation)? _onChanged;
-  static Function()? _onCameraUpdated;
+  static Function(Position pos)? _onPositionChanged;
+  // static Function()? _onCameraUpdated;
   static bool _isBackground = false;
 
   static StreamSubscription<Position>? _positionStream;
@@ -117,8 +118,7 @@ class LocationManager {
   }
 
   static void listenGeolocator({
-    Function(LatLng oldLocation, LatLng newLocation)? onChanged,
-    Function()? onCameraUpdated,
+    Function(Position pos)? onPositionChanged,
     TrackingMode mode = TrackingMode.idle,
     bool isBackground = false,
   }) async {
@@ -138,8 +138,7 @@ class LocationManager {
     }
 
     _mode = mode;
-    _onChanged = onChanged;
-    _onCameraUpdated = onCameraUpdated;
+    _onPositionChanged = onPositionChanged;
     _isBackground = isBackground;
 
     await _positionStream?.cancel();
@@ -147,28 +146,32 @@ class LocationManager {
     _positionStream = Geolocator.getPositionStream(
       locationSettings: locationSettings,
     ).listen((pos) async {
-      AppLogger().log(
-        "📌 tracking location",
-        detail:
-            "mode: $mode; is_background: $isBackground; lat: ${pos.latitude}, long: ${pos.longitude}",
-      );
-      var oldLocation = _currentLocation;
+      if (kDebugMode) {
+        AppLogger().log(
+          "📌 tracking location",
+          detail:
+              "mode: $mode;"
+              " is_background: $isBackground;"
+              " lat: ${pos.latitude}, long: ${pos.longitude}",
+        );
+      }
+
+      onPositionChanged?.call(pos);
+
       _currentLocation = LatLng(pos.latitude, pos.longitude);
 
-      onChanged?.call(oldLocation!, _currentLocation!);
-
-      _lastUpdateDistance += Geolocator.distanceBetween(
-        oldLocation!.latitude,
-        oldLocation.longitude,
-        currentLocation!.latitude,
-        currentLocation!.longitude,
-      );
+      // _lastUpdateDistance += Geolocator.distanceBetween(
+      //   oldLocation!.latitude,
+      //   oldLocation.longitude,
+      //   currentLocation!.latitude,
+      //   currentLocation!.longitude,
+      // );
 
       if (mode == TrackingMode.navigation) {
-        if (_lastUpdateDistance > Constant.minDistanceToUpdateCamView) {
-          _lastUpdateDistance = 0;
-          onCameraUpdated?.call();
-        }
+        // if (_lastUpdateDistance > Constant.minDistanceToUpdateCamView) {
+        // _lastUpdateDistance = 0;
+        // onCameraUpdated?.call();
+        // }
 
         final now = DateTime.now();
         if (now.difference(_lastDistanceCalcTime).inSeconds >=
@@ -184,8 +187,7 @@ class LocationManager {
     if (_mode == null) return;
 
     listenGeolocator(
-      onChanged: _onChanged,
-      onCameraUpdated: _onCameraUpdated,
+      onPositionChanged: _onPositionChanged,
       mode: _mode ?? TrackingMode.idle,
       isBackground: true,
     );
@@ -195,8 +197,7 @@ class LocationManager {
     if (_mode == null) return;
 
     listenGeolocator(
-      onChanged: _onChanged,
-      onCameraUpdated: _onCameraUpdated,
+      onPositionChanged: _onPositionChanged,
       mode: _mode ?? TrackingMode.idle,
       isBackground: false,
     );

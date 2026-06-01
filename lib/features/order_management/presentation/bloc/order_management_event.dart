@@ -43,7 +43,11 @@ class OrderManagementGetNearbyHubsEvent extends OrderManagementEvent {
 }
 
 class OrderManagementReturnOrdersEvent extends OrderManagementEvent {
+  final String hubId;
   final ReturnOrdersRequest request;
 
-  const OrderManagementReturnOrdersEvent(this.request);
+  const OrderManagementReturnOrdersEvent({
+    required this.hubId,
+    required this.request,
+  });
 }

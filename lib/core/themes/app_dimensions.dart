@@ -116,7 +116,10 @@ class AppDimensions {
   static const double mediumIconSize = 24;
   static const double largeIconSize = 28;
 
-  static const double myLocationIconSize = 36;
+  static const double myLocationIconSize = 32;
+
+  static const double routeWidth = 12;
+  static const double routeStrokeWidth = 2;
 
   // Border Radius
   static const BorderRadius xSmallBorderRadius = BorderRadius.all(

@@ -181,3 +181,9 @@ class DeliveryTrackCallingEvent extends DeliveryEvent {
 
   const DeliveryTrackCallingEvent(this.odrId);
 }
+
+class DeliveryDropPkgEvent extends DeliveryEvent {
+  final String pkgId;
+
+  DeliveryDropPkgEvent(this.pkgId);
+}

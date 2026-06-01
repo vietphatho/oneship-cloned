@@ -158,7 +158,10 @@ class OrderManagementBloc
     Emitter<OrderManagementState> emit,
   ) async {
     emit(OrderManagementReturnedOrdersState(Resource.loading()));
-    final response = await _repository.returnOrdersToHub(event.request);
+    final response = await _repository.returnOrdersToHub(
+      hubId: event.hubId,
+      requestBody: event.request,
+    );
     emit(OrderManagementReturnedOrdersState(response));
   }
 
@@ -185,10 +188,15 @@ class OrderManagementBloc
         kDebugMode ? _selectedHub!.coordinates!.latLng! : currentLocation;
     ReturnOrdersRequest request = ReturnOrdersRequest(
       orderIds: _returnedOrders.map((e) => e.orderId ?? "").toList(),
-      hubId: _selectedHub?.shopId,
+
       latitude: _currentLoc.latitude,
       longitude: _currentLoc.longitude,
     );
-    add(OrderManagementReturnOrdersEvent(request));
+    add(
+      OrderManagementReturnOrdersEvent(
+        hubId: _selectedHub?.shopId ?? "",
+        request: request,
+      ),
+    );
   }
 }

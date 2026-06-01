@@ -663,5 +663,9 @@
     "current_order_shipping_not_found": "Không tìm thấy đơn hàng nào trong túi hàng có trạng thái Đã đóng gói hoặc Đang giao hàng",
     "redirect": "Điều hướng",
     "arrived": "Đã đến nơi",
-    "open_google_map": "Xem bằng Google Map"
+    "redelivering": "Đang giao lại",
+    "returning": "Đang trả hàng",
+    "open_google_map": "Xem bằng Google Map",
+    "drop_pkg": "Bỏ túi hàng",
+    "confirm_drop_pkg": "Bạn có muốn huỷ bỏ túi hàng này hay không?\nViệc này có thể ảnh hưởng đến xác suất nhận đơn trong tương lai"
 }

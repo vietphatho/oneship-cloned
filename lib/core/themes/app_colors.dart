@@ -131,6 +131,7 @@ class AppColors {
   static const Color red500 = Color(0xFFC03E35);
   static const Color grey800 = Color(0xFF252B37);
   static const Color blue100 = Color(0xFFBAE0FF);
+  static const Color routeLineColor = Color.fromARGB(255, 45, 81, 242);
 
   static const Color bottomNavBarBackgroundDark = Color(0xFF101A24);
   static const Color bottomNavBarBackground = neutral9;

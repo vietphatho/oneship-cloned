@@ -5,6 +5,7 @@ import 'package:oneship_mobile/core/base/base_import_components.dart';
 import 'package:oneship_mobile/core/base/components/confetti_overlay_effect.dart';
 import 'package:oneship_mobile/core/base/components/custom_dialog.dart';
 import 'package:oneship_mobile/core/base/components/liquid_glass_view.dart';
+import 'package:oneship_mobile/core/base/models/base_coordinates.dart';
 import 'package:oneship_mobile/core/constants/enum_type.dart';
 import 'package:oneship_mobile/core/constants/error_code.dart';
 import 'package:oneship_mobile/core/constants/result.dart';
@@ -35,6 +36,7 @@ import 'package:oneship_mobile/features/home/presentation/widgets/map_view.dart'
 import 'package:oneship_mobile/features/home/presentation/widgets/my_location_pointer.dart';
 import 'package:oneship_mobile/features/home/presentation/widgets/processing_asignment_bar.dart';
 import 'package:oneship_mobile/features/home/presentation/widgets/shipment_info.dart';
+import 'package:oneship_mobile/features/map/presentation/bloc/map_bloc.dart';
 import 'package:oneship_mobile/features/order_management/presentation/bloc/order_management_bloc.dart';
 import 'package:oneship_mobile/features/payment/presentation/bloc/payment_bloc.dart';
 import 'package:vietmap_flutter_gl/vietmap_flutter_gl.dart';
@@ -54,6 +56,7 @@ class _ShipperWorkingViewState extends State<ShipperWorkingView>
   final HomeBloc _homeBloc = getIt.get();
   final PaymentBloc _paymentBloc = getIt.get();
   final OrderManagementBloc _orderManagementBloc = getIt.get();
+  final MapBloc _mapBloc = getIt.get();
 
   VietmapController? get _mapCtrl => _tspMapController.mapController;
 
@@ -107,27 +110,30 @@ class _ShipperWorkingViewState extends State<ShipperWorkingView>
           bloc: _deliveryBloc,
           listener: _handleDeliveryStateListener,
           builder: (context, state) {
-            return Stack(
-              children: [
-                const RepaintBoundary(child: MapView()),
-                if (_mapCtrl != null) const MyLocationPointer(),
-                if (!_homeBloc.isSocketConnected)
-                  LiquidGlassView(
-                    opacity: 0,
-                    child: Container(color: Colors.black.valueOpacity(0.3)),
+            return SafeArea(
+              bottom: false,
+              child: Stack(
+                children: [
+                  const RepaintBoundary(child: MapView()),
+                  if (_mapCtrl != null) const MyLocationPointer(),
+                  if (!_homeBloc.isSocketConnected)
+                    LiquidGlassView(
+                      opacity: 0,
+                      child: Container(color: Colors.black.valueOpacity(0.3)),
+                    ),
+                  Positioned(
+                    bottom: AppDimensions.xSmallSpacing,
+                    width: AppDimensions.getScreenWidth(context),
+                    child: Column(
+                      children: [
+                        const BottomHomeStatus(),
+                        if (_deliveryBloc.canShowNavigationInfo)
+                          const ShipmentInfo(),
+                      ],
+                    ),
                   ),
-                Positioned(
-                  bottom: AppDimensions.xSmallSpacing,
-                  width: AppDimensions.getScreenWidth(context),
-                  child: Column(
-                    children: [
-                      const BottomHomeStatus(),
-                      if (_deliveryBloc.canShowNavigationInfo)
-                        const ShipmentInfo(),
-                    ],
-                  ),
-                ),
-              ],
+                ],
+              ),
             );
           },
         ),
@@ -136,14 +142,15 @@ class _ShipperWorkingViewState extends State<ShipperWorkingView>
           child: Column(
             children: [
               const AppBarHome(),
-              BlocBuilder(
-                bloc: _pkgAssignmentBloc,
-                builder: (context, _) {
-                  return ProcessingAssignmentBar(
-                    visible: _pkgAssignmentBloc.isProgressAssigned,
-                  );
-                },
-              ),
+              if (_pkgAssignmentBloc.isProgressAssigned)
+                BlocBuilder(
+                  bloc: _pkgAssignmentBloc,
+                  builder: (context, _) {
+                    return ProcessingAssignmentBar(
+                      visible: _pkgAssignmentBloc.isProgressAssigned,
+                    );
+                  },
+                ),
             ],
           ),
         ),
@@ -258,7 +265,8 @@ class _ShipperWorkingViewState extends State<ShipperWorkingView>
           shopLatLng,
           ImagePath.waypoint,
         );
-        _tspMapController.fitCameraToLocation(shopLatLng);
+        // _tspMapController.fitCameraToLocation(shopLatLng);
+        _mapBloc.focusToDestication(desPos: shopLatLng);
       }
     } else if (state is DeliveryArrivedShopIncompletedPkgState) {
       final shopLocation = state.shopLocation;
@@ -269,7 +277,8 @@ class _ShipperWorkingViewState extends State<ShipperWorkingView>
           shopLatLng,
           ImagePath.waypoint,
         );
-        _tspMapController.fitCameraToLocation(shopLatLng);
+        // _tspMapController.fitCameraToLocation(shopLatLng);
+        _mapBloc.focusToDestication(desPos: shopLatLng);
       }
     } else if (state is GetRoutingState) {
       final resource = state.resource;
@@ -279,7 +288,7 @@ class _ShipperWorkingViewState extends State<ShipperWorkingView>
       } else if (resource.state == Result.success) {
         CustomDialog.hideLoadingDialog(context);
         await _drawRoute(resource.data);
-        _homeBloc.setTrackingMode(
+        _mapBloc.setTrackingMode(
           TrackingMode.navigation,
           target: state.destination,
           onDistanceThresholdReached: _onArrivedDestination,
@@ -312,12 +321,20 @@ class _ShipperWorkingViewState extends State<ShipperWorkingView>
       Navigator.pushNamed(context, PathRoutes.reportErrorOrder);
     } else if (state is ConfirmCompleteDeliveryState) {
       if (state.resource.state == Result.success) {
-        await _removeMarkerAndRouting(geometry: state.resource.data);
+        await _removeMarkerAndRouting(
+          geometry: state.resource.data,
+          ordId: state.ordId,
+        );
       }
     } else if (state is ReturnOrderState) {
       if (state.resource.state == Result.success) {
-        await _removeMarkerAndRouting(geometry: state.resource.data);
-        _deliveryBloc.fetchCanceledOrders();
+        await _removeMarkerAndRouting(
+          geometry: state.resource.data,
+          ordId: state.ordId,
+        );
+        Future.delayed(Durations.medium2, () {
+          _deliveryBloc.fetchCanceledOrders();
+        });
       }
     } else if (state is DeliveryResetState) {
       await _clearAllRoute();
@@ -330,7 +347,8 @@ class _ShipperWorkingViewState extends State<ShipperWorkingView>
         ImagePath.iconWarehouse,
       );
       _deliveryBloc.hubSymbol = symbol;
-      _tspMapController.fitCameraToLocation(state.coordinates);
+      // _tspMapController.fitCameraToLocation(state.coordinates);
+      _mapBloc.focusToDestication(desPos: state.coordinates);
     } else if (state is DeliveryDataChangedState) {
       if (state.event == DeliveryDataChangeEvent.hubSymbolChanged &&
           _deliveryBloc.hubSymbol != null) {
@@ -361,13 +379,15 @@ class _ShipperWorkingViewState extends State<ShipperWorkingView>
           break;
         case Result.success:
           CustomDialog.hideLoadingDialog(context);
-          _homeBloc.setTrackingMode(
+          _mapBloc.setTrackingMode(
             TrackingMode.navigation,
             target: state.resource.data,
           );
           break;
         default:
       }
+    } else if (state is DeliveryDropPkgState) {
+      _handleDropPkgState(state);
     } else if (state is DeliveryErrorState) {
       final name = RouteObserverPage.currentRoute;
       if (name == PathRoutes.masterPage) {
@@ -399,19 +419,24 @@ class _ShipperWorkingViewState extends State<ShipperWorkingView>
   Future<void> _clearAllRoute() async {
     await Future.wait([
       _tspMapController.clearMap(),
-      _tspMapController.fitCameraToLocation(
-        _homeBloc.currentLocation!,
-        tilt: 0.0,
-      ),
+
+      // _tspMapController.fitCameraToLocation(
+      //   _homeBloc.currentLocation!,
+      //   tilt: 0.0,
+      // ),
     ]);
+    _mapBloc.focusMyLocation(myLocation: LocationManager.currentLocation!);
   }
 
-  Future<void> _removeMarkerAndRouting({required LatLng? geometry}) async {
+  Future<void> _removeMarkerAndRouting({
+    required LatLng? geometry,
+    String? ordId,
+  }) async {
     if (_ordersSymbol.isEmpty || geometry == null) return;
     await _clearRoute();
 
     Symbol? marker = _ordersSymbol.firstWhereOrNull(
-      (e) => e.options.geometry == geometry,
+      (e) => e.options.geometry == geometry || e.data?["ordId"] == ordId,
     );
     if (marker == null) return;
 
@@ -421,46 +446,36 @@ class _ShipperWorkingViewState extends State<ShipperWorkingView>
 
   void _handleStartDelivery() async {
     await _clearAllRoute();
-    // final orderCoordinates = _deliveryBloc.orderShippings.map(
-    //   (order) => _tspMapController.formatLatLng(order.coordinates!.coordinates),
-    // );
-
-    final orderCoordinates =
-        _deliveryBloc.orderShippings
-            .mapIndexed(
-              (index, order) =>
-                  _deliveryBloc.waypoints.elementAtOrNull(
-                    order.sequenceInRoute,
-                  ) ??
-                  _tspMapController.formatLatLng(
-                    order.coordinates!.coordinates,
-                  ),
-            )
-            .toList();
 
     _ordersSymbol.clear();
-    for (int i = 0; i < orderCoordinates.length; i++) {
+    _deliveryBloc.orderShippings.forEachIndexed((index, ord) async {
+      String ordId = ord.orderId ?? "";
+      LatLng coor =
+          _deliveryBloc.waypoints.elementAtOrNull(ord.sequenceInRoute) ??
+          ord.coordinates!.latLng!;
+
       final symbol = await _tspMapController.createDeliveryMarker(
-        index: i,
-        geometry: orderCoordinates.elementAt(i),
+        index: index,
+        geometry: coor,
+        ordId: ordId,
       );
       _ordersSymbol.add(symbol);
-    }
+    });
 
     _mapCtrl?.onSymbolTapped
       ?..clear()
       ..add(_deliveryBloc.addDeliveryMarkerTap);
 
-    _homeBloc.setTrackingMode(
+    _mapBloc.setTrackingMode(
       TrackingMode.navigation,
-      target: orderCoordinates.first,
+      target: _ordersSymbol.firstOrNull?.options.geometry,
       onDistanceThresholdReached: _onArrivedDestination,
     );
   }
 
   void _handleAfterDeliveryCompleted() {
     Future.delayed(Durations.long2).then((_) => _paymentBloc.refreshWallet());
-    _homeBloc.setTrackingMode(TrackingMode.idle);
+    _mapBloc.setTrackingMode(TrackingMode.idle);
 
     ConfettiOverlayEffect.show(context);
     CustomDialog.showSuccessDialog(
@@ -490,7 +505,7 @@ class _ShipperWorkingViewState extends State<ShipperWorkingView>
       destination,
       ImagePath.waypoint,
     );
-    _homeBloc.setTrackingMode(
+    _mapBloc.setTrackingMode(
       TrackingMode.navigation,
       target: destination,
       onDistanceThresholdReached: _onArrivedDestination,
@@ -539,6 +554,28 @@ class _ShipperWorkingViewState extends State<ShipperWorkingView>
             _deliveryBloc.pickupPackage(pkg.id);
           },
         );
+        break;
+    }
+  }
+
+  void _handleDropPkgState(DeliveryDropPkgState state) async {
+    switch (state.resource.state) {
+      case Result.loading:
+        CustomDialog.showLoadingDialog(context);
+        break;
+      case Result.success:
+        CustomDialog.hideLoadingDialog(context);
+        Navigator.popUntil(context, ModalRoute.withName(PathRoutes.masterPage));
+
+        await Future.delayed(Durations.long2);
+        _homeBloc.changeOnlineStatus(false);
+
+        await Future.delayed(Durations.extralong4);
+        _homeBloc.changeOnlineStatus(true);
+        break;
+      case Result.error:
+        CustomDialog.hideLoadingDialog(context);
+        CustomDialog.showErrorDialog(context, message: state.resource.message);
         break;
     }
   }

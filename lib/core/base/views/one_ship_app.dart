@@ -11,6 +11,7 @@ import 'package:oneship_mobile/core/themes/app_scroll_behavior.dart';
 import 'package:oneship_mobile/core/themes/app_theme.dart';
 import 'package:oneship_mobile/di/injection_container.dart';
 import 'package:oneship_mobile/features/home/presentation/bloc/home_bloc.dart';
+import 'package:oneship_mobile/features/map/presentation/bloc/map_bloc.dart';
 import 'package:oneship_mobile/features/splash/presentation/bloc/splash_bloc.dart';
 import 'package:oneship_mobile/features/splash/presentation/bloc/splash_state.dart';
 
@@ -40,6 +41,7 @@ class _OneShipMaterialAppState extends State<_OneShipMaterialApp> {
   late final AppLifecycleObserver _observer;
   final HomeBloc _homeBloc = getIt.get();
   final SplashBloc _splashBloc = getIt.get();
+  final MapBloc _mapBloc = getIt.get();
 
   @override
   void initState() {
@@ -61,6 +63,9 @@ class _OneShipMaterialAppState extends State<_OneShipMaterialApp> {
     switch (state) {
       case AppLifecycleState.paused:
         LocationManager.switchToBackgroundSettings();
+        _mapBloc
+          ..stopSmoothLocation()
+          ..stopSmoothHeading();
         break;
       case AppLifecycleState.resumed:
         LocationManager.switchToForegroundSettings();
@@ -83,7 +88,6 @@ class _OneShipMaterialAppState extends State<_OneShipMaterialApp> {
           builder: (context, state) {
             return MaterialApp(
               debugShowCheckedModeBanner: false,
-              showPerformanceOverlay: true,
               locale: context.locale,
               supportedLocales: context.supportedLocales,
               localizationsDelegates: context.localizationDelegates,

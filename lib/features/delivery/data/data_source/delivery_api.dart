@@ -51,6 +51,9 @@ abstract class DeliveryApi {
     @Path("packageId") String packageId,
   );
 
+  @POST("/api/v1/packages/{id}/drop")
+  Future<BaseResponse> dropPackage(@Path("id") String pkgId);
+
   @GET("/api/v1/packages/{id}/check")
   Future<BaseResponse<GetPackagesListResponse, BaseError>> getOrderPackagesList(
     @Path("id") String batchId, {

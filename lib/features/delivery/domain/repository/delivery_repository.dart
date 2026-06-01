@@ -15,6 +15,8 @@ abstract class DeliveryRepository extends BaseRepository {
 
   Future<Resource> rejectPackage(String packageId);
 
+  Future<Resource> dropPackage(String pkgId);
+
   Future<Resource<GetPackagesListResponse>> getOrderPackagesList(
     String batchId, {
     String? orderSortOrder,

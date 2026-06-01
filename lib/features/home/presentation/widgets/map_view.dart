@@ -2,10 +2,10 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:oneship_mobile/core/base/base_import_components.dart';
 import 'package:oneship_mobile/core/constants/constant.dart';
+import 'package:oneship_mobile/core/services/location_manager.dart';
 import 'package:oneship_mobile/core/themes/app_theme.dart';
 import 'package:oneship_mobile/di/injection_container.dart';
 import 'package:oneship_mobile/features/delivery/presentation/bloc/delivery_bloc.dart';
@@ -29,22 +29,26 @@ class _MapViewState extends State<MapView> {
 
   late TspMapController _tspMapController;
   late CameraPosition _initialCamPos;
-  String? apiKey;
 
   Timer? _idleTimer;
 
   void _enableTracking() {
     bool trackCameraPosition = _mapBloc.state.trackCameraPosition;
     if (trackCameraPosition) return;
-    _mapBloc.updateTrackingCameraPosition(isEnable: true);
+    _mapBloc
+      ..updateTrackingCameraPosition(isEnable: true)
+      ..updateFollowingPointer(isEnable: false)
+      ..stopSmoothLocation()
+      ..stopSmoothHeading();
   }
 
   void _scheduleDisableTracking() {
     _idleTimer?.cancel();
 
-    _idleTimer = Timer(const Duration(milliseconds: 500), () {
+    _idleTimer = Timer(Durations.extralong4, () {
       if (!mounted) return;
       _mapBloc.updateTrackingCameraPosition(isEnable: false);
+      // ..updateFollowingPointer(isEnable: true);
     });
   }
 
@@ -52,9 +56,8 @@ class _MapViewState extends State<MapView> {
   void initState() {
     super.initState();
     _tspMapController = getIt.get();
-    apiKey = dotenv.env[Constant.vietmapAccessToken];
     _initialCamPos = CameraPosition(
-      target: _homeBloc.currentLocation!,
+      target: LocationManager.currentLocation!,
       zoom: Constant.defaultMapZoomValue,
     );
   }
@@ -69,10 +72,7 @@ class _MapViewState extends State<MapView> {
 
   @override
   Widget build(BuildContext context) {
-    String mapStyleString =
-        AppTheme.isDarkMode(context)
-            ? "${Constant.darkTileMapUrl}$apiKey"
-            : "${Constant.defaultTileMapUrl}$apiKey";
+    _mapBloc.loadMapStyle(isDarkMode: AppTheme.isDarkMode(context));
 
     return Listener(
       onPointerDown: (_) {
@@ -86,27 +86,39 @@ class _MapViewState extends State<MapView> {
       onPointerUp: (_) {
         _scheduleDisableTracking();
       },
-      child: BlocBuilder<MapBloc, MapState>(
-        bloc: _mapBloc,
-        buildWhen: (previous, current) => false,
-        // previous.trackCameraPosition != current.trackCameraPosition,
-        builder: (context, state) {
-          return VietmapGL(
-            rotateGesturesEnabled: true,
-            // trackCameraPosition: state.trackCameraPosition,
-            trackCameraPosition: true,
-            logoEnabled: false,
-            compassEnabled: false,
-            myLocationTrackingMode: MyLocationTrackingMode.none,
-            onMapClick: _onMapClicked,
-            onStyleLoadedCallback: _onLoadedCallback,
-            onCameraIdle: _scheduleDisableTracking,
-            minMaxZoomPreference: const MinMaxZoomPreference(10, 20),
-            styleString: mapStyleString,
-            initialCameraPosition: _initialCamPos,
-            onMapCreated: _onMapCreated,
-          );
-        },
+      child: MultiBlocListener(
+        listeners: [
+          BlocListener<MapBloc, MapState>(
+            bloc: _mapBloc,
+            listenWhen:
+                (previous, current) =>
+                    previous.curLocation != current.curLocation,
+            listener: _listenCurLocationChanged,
+          ),
+        ],
+        child: BlocBuilder<MapBloc, MapState>(
+          bloc: _mapBloc,
+          buildWhen:
+              (previous, current) =>
+                  previous.trackCameraPosition != current.trackCameraPosition ||
+                  previous.mapStyleAssets != current.mapStyleAssets,
+          builder: (context, state) {
+            return VietmapGL(
+              rotateGesturesEnabled: true,
+              trackCameraPosition: state.trackCameraPosition,
+              // trackCameraPosition: false,
+              logoEnabled: false,
+              compassEnabled: false,
+              myLocationTrackingMode: MyLocationTrackingMode.none,
+              onMapClick: _onMapClicked,
+              onCameraIdle: _scheduleDisableTracking,
+              minMaxZoomPreference: const MinMaxZoomPreference(10, 20),
+              styleString: state.mapStyleAssets,
+              initialCameraPosition: _initialCamPos,
+              onMapCreated: _onMapCreated,
+            );
+          },
+        ),
       ),
     );
   }
@@ -124,8 +136,9 @@ class _MapViewState extends State<MapView> {
     }
   }
 
-  void _onLoadedCallback() async {
-    await _tspMapController.mapController!.setSymbolIconAllowOverlap(true);
-    await _tspMapController.mapController!.setSymbolTextAllowOverlap(true);
+  void _listenCurLocationChanged(BuildContext context, MapState state) {
+    if (state.curLocation != null) {
+      _homeBloc.syncCurLocation(state.curLocation!);
+    }
   }
 }

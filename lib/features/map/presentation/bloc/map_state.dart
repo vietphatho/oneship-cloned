@@ -6,9 +6,13 @@ part 'map_state.freezed.dart';
 @freezed
 abstract class MapState with _$MapState {
   const factory MapState({
+    @Default("") String mapStyleAssets,
     VietmapController? mapCtrl,
     @Default(MapActionType.none) MapActionType mapAction,
     @Default(true) bool trackCameraPosition,
+    @Default(false) bool isFollowingPointer,
+    @Default(0.0) double curHeading,
+    LatLng? curLocation,
   }) = _MapState;
 }
 

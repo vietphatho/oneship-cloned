@@ -184,4 +184,9 @@ class DeliveryRepositoryImpl extends DeliveryRepository {
       () => _api.trackDeliveryCalling(packageId: pkgId, orderId: ordId),
     );
   }
+
+  @override
+  Future<Resource> dropPackage(String pkgId) {
+    return request(() => _api.dropPackage(pkgId));
+  }
 }

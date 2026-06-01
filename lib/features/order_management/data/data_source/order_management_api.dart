@@ -36,17 +36,18 @@ abstract class OrderManagementApi {
     @Query("limit") int? limit,
   });
 
-  @GET("/api/v1/shops/hubs/nearby")
+  @GET("/api/v1/hub/nearby")
   Future<BaseResponse<GetNearbyHubsResponse, BaseError>> getNearbyHubs({
     @Query("latitude") required double latitude,
     @Query("longitude") required double longitude,
     @Query("limit") int? limit,
   });
 
-  @POST("/api/v1/packages/return-to-hub")
-  Future<BaseResponse<dynamic, BaseError>> returnOrdersToHub(
-    @Body() ReturnOrdersRequest body,
-  );
+  @POST("/api/v1/hub/{hubId}/return-to-hub")
+  Future<BaseResponse<dynamic, BaseError>> returnOrdersToHub({
+    @Path("hubId") required String hubId,
+    @Body() required ReturnOrdersRequest body,
+  });
 
   @GET("/api/v1/packages/{id}/check")
   Future<BaseResponse<GetPackagesListResponse, BaseError>> getOrderPackagesList(

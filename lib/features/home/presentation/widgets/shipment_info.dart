@@ -38,8 +38,11 @@ class _ShipmentInfoState extends State<ShipmentInfo> {
       child: AnimatedSize(
         duration: const Duration(milliseconds: 200),
         child: Container(
-          padding: AppDimensions.mediumPaddingAll,
-          margin: AppDimensions.mediumPaddingHorizontal,
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppDimensions.smallSpacing,
+            vertical: AppDimensions.xSmallSpacing,
+          ),
+          margin: AppDimensions.xSmallPaddingHorizontal,
           decoration: BoxDecoration(
             color: AppTheme.getColorScheme(context).surface,
             borderRadius: const BorderRadius.all(

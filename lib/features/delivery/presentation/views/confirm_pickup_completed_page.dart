@@ -1,15 +1,24 @@
 import 'package:oneship_mobile/core/base/base_import_components.dart';
+import 'package:oneship_mobile/core/base/components/custom_dialog.dart';
 import 'package:oneship_mobile/core/base/components/screen_main.dart';
 import 'package:oneship_mobile/core/routes/path_routes.dart';
 import 'package:oneship_mobile/di/injection_container.dart';
 import 'package:oneship_mobile/features/delivery/presentation/bloc/delivery_bloc.dart';
 
-class ConfirmPickupCompletedPage extends StatelessWidget {
+class ConfirmPickupCompletedPage extends StatefulWidget {
   const ConfirmPickupCompletedPage({super.key});
 
   @override
+  State<ConfirmPickupCompletedPage> createState() =>
+      _ConfirmPickupCompletedPageState();
+}
+
+class _ConfirmPickupCompletedPageState
+    extends State<ConfirmPickupCompletedPage> {
+  final deliveryBloc = getIt<DeliveryBloc>();
+
+  @override
   Widget build(BuildContext context) {
-    final deliveryBloc = getIt<DeliveryBloc>();
     return ScreenMain(
       isBack: false,
       appBarTitle: "confirm_pickup".tr(),
@@ -38,20 +47,43 @@ class ConfirmPickupCompletedPage extends StatelessWidget {
               textAlign: TextAlign.center,
               text: "received_goods_description".tr(),
             ),
-            const SizedBox(height: 10),
-            CustomButton.primaryButton(
-              onPressed: () {
-                deliveryBloc.startDelivery(deliveryBloc.packageId!);
-                Navigator.popUntil(
-                  context,
-                  (route) => route.settings.name == PathRoutes.masterPage,
-                );
-              },
-              label: "start_delivery".tr(),
+            AppSpacing.vertical(AppDimensions.largeSpacing),
+            Row(
+              children: [
+                Expanded(
+                  flex: 2,
+                  child: CustomButton.secondaryButton(
+                    onPressed: _onDropPkg,
+                    label: "drop_pkg".tr(),
+                  ),
+                ),
+                AppSpacing.horizontal(AppDimensions.smallSpacing),
+                Expanded(
+                  flex: 3,
+                  child: CustomButton.primaryButton(
+                    onPressed: () {
+                      deliveryBloc.startDelivery(deliveryBloc.packageId!);
+                      Navigator.popUntil(
+                        context,
+                        (route) => route.settings.name == PathRoutes.masterPage,
+                      );
+                    },
+                    label: "start_delivery".tr(),
+                  ),
+                ),
+              ],
             ),
           ],
         ),
       ),
+    );
+  }
+
+  void _onDropPkg() {
+    CustomDialog.showQuestionDialog(
+      context,
+      message: "confirm_drop_pkg".tr(),
+      onPositiveTapped: deliveryBloc.dropPkg,
     );
   }
 }

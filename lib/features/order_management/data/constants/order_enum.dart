@@ -6,11 +6,12 @@ enum OrderStatus {
   shipping,
   delayed,
   delivered,
-  returnInProgress,
   returned,
+  returning,
   canceled,
   deleted,
   allProgressing,
+  redelivering,
   unknown,
 }
 
@@ -21,11 +22,12 @@ extension OrderStatusExt on OrderStatus {
     OrderStatus.shipping: "shipping",
     OrderStatus.delayed: "delayed",
     OrderStatus.delivered: "delivered",
-    OrderStatus.returnInProgress: "return_in_progress",
+    OrderStatus.returning: "returning",
     OrderStatus.returned: "returned",
     OrderStatus.canceled: "cancelled",
     OrderStatus.deleted: "deleted",
     OrderStatus.allProgressing: "all_processing",
+    OrderStatus.redelivering: "redelivering",
     OrderStatus.unknown: "",
   };
 
@@ -35,11 +37,12 @@ extension OrderStatusExt on OrderStatus {
     OrderStatus.shipping: "shipping",
     OrderStatus.delayed: "delayed",
     OrderStatus.delivered: "delivered",
-    OrderStatus.returnInProgress: "return_in_progress",
+    OrderStatus.returning: "returning",
     OrderStatus.returned: "returned",
     OrderStatus.canceled: "canceled",
     OrderStatus.deleted: "deleted",
     OrderStatus.allProgressing: "all_processing",
+    OrderStatus.redelivering: "redelivering",
     OrderStatus.unknown: "unknown",
   };
 
@@ -49,11 +52,12 @@ extension OrderStatusExt on OrderStatus {
     OrderStatus.shipping: AppColors.info,
     OrderStatus.delayed: AppColors.warning,
     OrderStatus.delivered: AppColors.success,
-    OrderStatus.returnInProgress: AppColors.warning,
+    OrderStatus.returning: AppColors.warning,
     OrderStatus.returned: AppColors.warning,
     OrderStatus.canceled: AppColors.error,
     OrderStatus.deleted: AppColors.error,
     OrderStatus.allProgressing: AppColors.info,
+    OrderStatus.redelivering: AppColors.info,
     OrderStatus.unknown: AppColors.neutral5,
   };
 
@@ -63,11 +67,12 @@ extension OrderStatusExt on OrderStatus {
     OrderStatus.shipping: Icons.timelapse,
     OrderStatus.delayed: Icons.warning_rounded,
     OrderStatus.delivered: Icons.check_rounded,
-    OrderStatus.returnInProgress: Icons.web_stories_rounded,
+    OrderStatus.returning: Icons.web_stories_rounded,
     OrderStatus.returned: Icons.check_rounded,
     OrderStatus.canceled: Icons.cancel,
     OrderStatus.deleted: Icons.cancel,
     OrderStatus.allProgressing: Icons.web_stories_rounded,
+    OrderStatus.redelivering: Icons.timelapse,
     OrderStatus.unknown: Icons.warning_rounded,
   };
 
@@ -90,7 +95,12 @@ extension OrderStatusExt on OrderStatus {
   bool get isDelivered => this == OrderStatus.delivered;
 
   bool get isInDeliveryProcess {
-    return this == OrderStatus.packed || this == OrderStatus.shipping;
+    return [
+      OrderStatus.packed,
+      OrderStatus.shipping,
+      OrderStatus.returning,
+      OrderStatus.redelivering,
+    ].contains(this);
   }
 
   bool get isCompletedOrder {

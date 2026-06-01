@@ -202,10 +202,10 @@ extension TrackingModeX on TrackingMode {
 
   static final _mapAppleLocationSettings = {
     TrackingMode.navigation: AppleSettings(
-      accuracy: LocationAccuracy.best,
+      accuracy: LocationAccuracy.high,
       distanceFilter: 4,
       pauseLocationUpdatesAutomatically: true,
-      activityType: ActivityType.otherNavigation,
+      activityType: ActivityType.automotiveNavigation,
       showBackgroundLocationIndicator: true,
     ),
     TrackingMode.idle: AppleSettings(
@@ -213,7 +213,7 @@ extension TrackingModeX on TrackingMode {
       distanceFilter: 15,
       pauseLocationUpdatesAutomatically: true,
       activityType: ActivityType.otherNavigation,
-      showBackgroundLocationIndicator: true,
+      showBackgroundLocationIndicator: false,
     ),
   };
 
@@ -242,8 +242,8 @@ extension TrackingModeX on TrackingMode {
       accuracy: LocationAccuracy.low,
       distanceFilter: 35,
       pauseLocationUpdatesAutomatically: true,
-      activityType: ActivityType.fitness,
-      showBackgroundLocationIndicator: true,
+      activityType: ActivityType.other,
+      showBackgroundLocationIndicator: false,
     ),
   };
 

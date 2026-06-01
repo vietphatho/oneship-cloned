@@ -90,7 +90,7 @@ class DrawPolyline {
                         a.position.latitude,
                       ],
                     },
-                    'properties': {'bearing': a.bearing - 90},
+                    'properties': {'bearing': a.bearing},
                   },
                 )
                 .toList(),

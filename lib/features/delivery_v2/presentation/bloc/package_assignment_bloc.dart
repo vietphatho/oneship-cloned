@@ -51,17 +51,17 @@
 //   StreamSubscription? _socketSubscription;
 
 //   /// Assigned packages from shops
-//   final List<AssignedPackage> _availableAssignedPkgs = [];
-//   List<AssignedPackage> get availableAssignedPkgs => _availableAssignedPkgs;
-//   final Set<String> _assignedPackageIds = {};
+//   // final List<AssignedPackage> _availableAssignedPkgs = [];
+//   // List<AssignedPackage> get availableAssignedPkgs => _availableAssignedPkgs;
+//   // final Set<String> _assignedPackageIds = {};
 //   DateTime? _lastAssignedPackageTime;
 
-//   bool _isProgressAssigned = false;
-//   bool get isProgressAssigned => _isProgressAssigned;
+//   // bool _isProgressAssigned = false;
+//   // bool get isProgressAssigned => _isProgressAssigned;
 
-//   /// Current progressing package
-//   AssignedPackage? _currentPackage;
-//   AssignedPackage? get currentPackage => _currentPackage;
+//   // /// Current progressing package
+//   // AssignedPackage? _currentPackage;
+//   // AssignedPackage? get currentPackage => _currentPackage;
 
 //   FutureOr<void> _onPackageAssignedEvent(
 //     PackageAsmtIncomingAssignedEvent event,

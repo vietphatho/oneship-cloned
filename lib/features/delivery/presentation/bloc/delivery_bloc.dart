@@ -26,6 +26,7 @@ import 'package:oneship_mobile/features/delivery/data/models/response/package.da
 import 'package:oneship_mobile/features/delivery/data/models/response/route_path.dart';
 import 'package:oneship_mobile/features/delivery/data/models/response/transfered_shipper_info_response.dart';
 import 'package:oneship_mobile/features/delivery/domain/repository/delivery_repository.dart';
+import 'package:oneship_mobile/features/delivery/domain/usecases/drop_pkg_use_case.dart';
 import 'package:oneship_mobile/features/delivery/domain/usecases/get_current_location_use_case.dart';
 import 'package:oneship_mobile/features/delivery/domain/usecases/get_delivery_distance_limit_use_case.dart';
 import 'package:oneship_mobile/features/delivery/domain/usecases/open_google_map_use_case.dart';
@@ -47,6 +48,7 @@ class DeliveryBloc extends Bloc<DeliveryEvent, DeliveryState> {
   final GetCurrentLocationUseCase _getCurrentLocationUseCase;
   final UpdateOdrShippingStatusUseCase _updateOdrShippingStatusUseCase;
   final OpenGoogleMapUseCase _openGoogleMapUseCase;
+  final DropPkgUseCase _dropPkgUseCase;
 
   DeliveryBloc(
     this._repository,
@@ -56,6 +58,7 @@ class DeliveryBloc extends Bloc<DeliveryEvent, DeliveryState> {
     this._getCurrentLocationUseCase,
     this._updateOdrShippingStatusUseCase,
     this._openGoogleMapUseCase,
+    this._dropPkgUseCase,
   ) : super(const DeliveryInitState()) {
     //===== RESET EVENT =====
     on<DeliveryResetEvent>(_resetEvent);
@@ -109,6 +112,7 @@ class DeliveryBloc extends Bloc<DeliveryEvent, DeliveryState> {
 
     on<GetRoutingEvent>(_getRoutingEvent);
     on<DeliveryTrackCallingEvent>(_onTrackCallingEvent);
+    on<DeliveryDropPkgEvent>(_onDropPkgEvent);
   }
 
   TspMapController _tspMapCtrl = getIt.get();
@@ -192,10 +196,11 @@ class DeliveryBloc extends Bloc<DeliveryEvent, DeliveryState> {
   List<LatLng> get waypoints =>
       _packageResult?.tspRoute?.snappedWaypoint?.coordinatesInLatLong ?? [];
 
-  List<OrderModel> get canceledOrders =>
-      _orderShippings
-          .where((order) => order.orderStatus.isCancelledOrReturned)
-          .toList();
+  List<OrderModel> _canceledOrders = [];
+  List<OrderModel> get canceledOrders => _canceledOrders;
+  // _orderShippings
+  //     .where((order) => order.orderStatus.isCancelledOrReturned)
+  //     .toList();
 
   OrderModel? _currentOrder;
   OrderModel? get currentOrder => _currentOrder;
@@ -448,6 +453,7 @@ class DeliveryBloc extends Bloc<DeliveryEvent, DeliveryState> {
           Resource.success(
             destinationCoor ?? _currentOrder!.coordinates!.latLng!,
           ),
+          ordId: _currentOrder?.orderId,
         ),
       );
     } else {
@@ -727,7 +733,7 @@ class DeliveryBloc extends Bloc<DeliveryEvent, DeliveryState> {
 
     _shopSymbol = await _tspMapCtrl.addSymbols(destination, ImagePath.waypoint);
     _getRouting(destination);
-    _tspMapCtrl.fitCameraToLocation(destination);
+    // _tspMapCtrl.fitCameraToLocation(destination);
     emit(
       DeliveryNavigateToTransferedShipperDesState(
         Resource.success(destination),
@@ -760,7 +766,12 @@ class DeliveryBloc extends Bloc<DeliveryEvent, DeliveryState> {
 
     if (response.state == Result.success && orderCoor != null) {
       _updateOrderStatus(event.reasonType, _currentOrder!.orderId!);
-      emit(ReturnOrderState(Resource.success(orderCoor)));
+      emit(
+        ReturnOrderState(
+          Resource.success(orderCoor),
+          ordId: _currentOrder?.orderId,
+        ),
+      );
     } else {
       emit(
         ReturnOrderState(
@@ -785,9 +796,10 @@ class DeliveryBloc extends Bloc<DeliveryEvent, DeliveryState> {
           List.from(
             response.data["orders"],
           ).map((order) => OrderModel.fromJson(order)).toList();
-      _orderShippings
-        ..removeWhere((order) => order.orderStatus.isCancelledOrReturned)
-        ..addAll(cancelledOrders);
+      // _orderShippings
+      //   ..removeWhere((order) => order.orderStatus.isCancelledOrReturned)
+      //   ..addAll(cancelledOrders);
+      _canceledOrders = cancelledOrders;
     }
     emit(const GetFailedOrdersHistoryState());
   }
@@ -817,6 +829,15 @@ class DeliveryBloc extends Bloc<DeliveryEvent, DeliveryState> {
     );
 
     emit(const DeliveryTrackCallingState());
+  }
+
+  FutureOr<void> _onDropPkgEvent(
+    DeliveryDropPkgEvent event,
+    Emitter<DeliveryState> emit,
+  ) async {
+    emit(DeliveryDropPkgState(Resource.loading()));
+    final response = await _dropPkgUseCase.call(event.pkgId);
+    emit(DeliveryDropPkgState(response));
   }
 
   //===== RETURN ORDER =====
@@ -1062,5 +1083,10 @@ class DeliveryBloc extends Bloc<DeliveryEvent, DeliveryState> {
 
   void openGoogleMap({required LatLng destinationCoor}) {
     _openGoogleMapUseCase.call(destinationCoor);
+  }
+
+  void dropPkg() {
+    if (_packageId == null) return;
+    add(DeliveryDropPkgEvent(_packageId!));
   }
 }

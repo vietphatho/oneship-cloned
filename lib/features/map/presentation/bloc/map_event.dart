@@ -4,10 +4,22 @@ abstract class MapEvent {
   const MapEvent();
 }
 
-class FocusToMyLocation extends MapEvent {
-  const FocusToMyLocation({required this.myLocation, this.bearing = 0});
+class LoadMapStyleEvent extends MapEvent {
+  final bool isDarkStyle;
 
-  final LatLng myLocation;
+  const LoadMapStyleEvent({this.isDarkStyle = false});
+}
+
+class SetMapCtrlEvent extends MapEvent {
+  final VietmapController mapCtrl;
+
+  SetMapCtrlEvent(this.mapCtrl);
+}
+
+class FocusToDestinationEvent extends MapEvent {
+  const FocusToDestinationEvent({required this.destination, this.bearing = 0});
+
+  final LatLng destination;
   final double bearing;
 }
 
@@ -17,8 +29,20 @@ class UpdateTrackingCameraPositionEvent extends MapEvent {
   UpdateTrackingCameraPositionEvent({required this.isEnable});
 }
 
-class SetMapCtrlEvent extends MapEvent {
-  final VietmapController mapCtrl;
+class UpdateFollowingPointerEvent extends MapEvent {
+  final bool isEnable;
 
-  SetMapCtrlEvent(this.mapCtrl);
+  UpdateFollowingPointerEvent({required this.isEnable});
+}
+
+class UpdateCurrentHeadingEvent extends MapEvent {
+  final double heading;
+
+  UpdateCurrentHeadingEvent(this.heading);
+}
+
+class UpdateCurrentLocationEvent extends MapEvent {
+  final LatLng coordinates;
+
+  UpdateCurrentLocationEvent(this.coordinates);
 }

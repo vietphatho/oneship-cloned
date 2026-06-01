@@ -10,6 +10,8 @@ class Constant {
   static const String envKey = "ENV";
   static const String refreshTokenEndpoint = "/api/v1/shippers/refresh-token";
   static const vietmapAccessToken = "VIETMAP_ACCESS_TOKEN";
+  static const String devEnv = "development";
+  static const String prodEnv = "production";
 
   // Duration
   static const Duration connectTimeout = Duration(seconds: 30);
@@ -34,7 +36,7 @@ class Constant {
   static const int limitDistance = 300;
   static const int limitAbsAddrDistance = 2000;
   static const int maxPhotoSos = 5;
-  static const double defaultMapZoomValue = 16;
+  static const double defaultMapZoomValue = 17;
 
   // Date time format
   static const String defaultDateFormat = "dd/MM/yyyy";
@@ -55,7 +57,7 @@ class Constant {
   static const int minIntervalToSyncLoc = 240; //s
   static const int maxReceivingAssignedPkgs = 50;
   static const double minDistanceToSnapRoute = 18;
-  static const int minDurationToCalcDistance = 45;
+  static const int minDurationToCalcDistance = 60;
   static const double minDistanceToUpdateCamView = 50;
 
   static const tpSwitchBoard = "0981191608";

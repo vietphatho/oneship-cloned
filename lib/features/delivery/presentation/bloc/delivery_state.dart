@@ -58,8 +58,9 @@ class ConfirmArrivedState extends DeliveryState {
 /// Hoàn thành giao hàng thành công 1 đơn
 class ConfirmCompleteDeliveryState extends DeliveryState {
   final Resource<LatLng> resource;
+  final String? ordId;
 
-  ConfirmCompleteDeliveryState(this.resource);
+  ConfirmCompleteDeliveryState(this.resource, {this.ordId});
 }
 
 class DeliveryResetState extends DeliveryState {
@@ -88,8 +89,9 @@ class ViewDetailsCombineOrderState extends DeliveryState {
 /// Huỷ đơn/tạm hoãn
 class ReturnOrderState extends DeliveryState {
   final Resource<LatLng> resource;
+  final String? ordId;
 
-  ReturnOrderState(this.resource);
+  ReturnOrderState(this.resource, {this.ordId});
 }
 
 class GetFailedOrdersHistoryState extends DeliveryState {
@@ -180,4 +182,10 @@ class DeliveryConfirmTakeOverState extends DeliveryState {
 
 class DeliveryTrackCallingState extends DeliveryState {
   const DeliveryTrackCallingState();
+}
+
+class DeliveryDropPkgState extends DeliveryState {
+  final Resource resource;
+
+  const DeliveryDropPkgState(this.resource);
 }

@@ -1,4 +1,3 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
@@ -20,11 +19,10 @@ class CustomAvatar extends StatefulWidget {
   State<CustomAvatar> createState() => _CustomAvatarState();
 }
 
-class _CustomAvatarState extends State<CustomAvatar>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _controller;
+class _CustomAvatarState extends State<CustomAvatar> {
   final double delta = 3.0;
   final imgEndpoint = dotenv.env[Constant.imgEndpointKey];
+  final UserModel user = getIt<UserManager>().currentUser ?? const UserModel();
 
   late double avatarSize;
 
@@ -32,43 +30,20 @@ class _CustomAvatarState extends State<CustomAvatar>
   void initState() {
     super.initState();
     avatarSize = widget.size ?? AppDimensions.defaultAvatarRadius;
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(seconds: 4),
-    );
   }
 
   @override
   void dispose() {
-    _controller.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final UserModel user =
-        getIt<UserManager>().currentUser ?? const UserModel();
     var colorScheme = AppTheme.getColorScheme(context);
 
     return Stack(
       alignment: Alignment.center,
       children: [
-        RotationTransition(
-          turns: _controller,
-          child: Container(
-            width: (avatarSize) + delta,
-            height: (avatarSize) + delta,
-            padding: const EdgeInsets.all(2),
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              gradient: LinearGradient(
-                colors: [AppColors.appColor, colorScheme.surface],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
-            ),
-          ),
-        ),
         Container(
           width: avatarSize,
           height: avatarSize,
@@ -91,15 +66,33 @@ class _CustomAvatarState extends State<CustomAvatar>
                     )
                     : ClipRRect(
                       borderRadius: BorderRadius.circular(avatarSize),
-                      child: CachedNetworkImage(
-                        imageUrl: "$imgEndpoint/${user.avatarUrl!}",
-                        fit: BoxFit.cover,
-                        errorWidget:
-                            (context, url, error) => Icon(
-                              CupertinoIcons.person_alt,
-                              size: avatarSize,
-                              color: AppColors.neutral5,
-                            ),
+                      // child: CachedNetworkImage(
+                      //   imageUrl: "$imgEndpoint/${user.avatarUrl!}",
+                      //   fit: BoxFit.cover,
+                      //   memCacheWidth: 128,
+                      //   memCacheHeight: 128,
+                      //   progressIndicatorBuilder: (_, __, ___) {
+                      //     return const SizedBox();
+                      //   },
+                      //   errorWidget: (context, url, error) {
+                      //     return Icon(
+                      //       CupertinoIcons.person_alt,
+                      //       size: avatarSize,
+                      //       color: AppColors.neutral5,
+                      //     );
+                      //   },
+                      // ),
+                      child: Image.network(
+                        "$imgEndpoint/${user.avatarUrl!}",
+                        height: 128,
+                        width: 128,
+                        errorBuilder: (context, url, error) {
+                          return Icon(
+                            CupertinoIcons.person_alt,
+                            size: avatarSize,
+                            color: AppColors.neutral5,
+                          );
+                        },
                       ),
                     ),
           ),

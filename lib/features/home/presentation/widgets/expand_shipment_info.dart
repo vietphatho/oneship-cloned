@@ -173,6 +173,33 @@ class _DeliveryInfoState extends State<_DeliveryInfo> {
             address: _deliveryBloc.getDestinationAddr() ?? "--",
             color: AppColors.green600,
           ),
+          if (_deliveryBloc.packageStatus.isInPickup)
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                AppSpacing.vertical(AppDimensions.xxLargeSpacing),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    ItemAction(
+                      path: ImagePath.iconCall,
+                      text: "call_phone".tr(),
+                      onPress: () async {
+                        _onCallPressed(
+                          _deliveryBloc.packageResult?.shop?.phone,
+                        );
+                      },
+                    ),
+                    ItemAction(
+                      path: ImagePath.iconEssentional,
+                      text: "drop_pkg".tr(),
+                      onPress: _onDropPkg,
+                    ),
+                  ],
+                ),
+              ],
+            ),
           if (_deliveryBloc.packageStatus.isInDelivery)
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -203,32 +230,32 @@ class _DeliveryInfoState extends State<_DeliveryInfo> {
           AppSpacing.vertical(AppDimensions.xxLargeSpacing),
           Row(
             children: [
-              if (_deliveryBloc.packageStatus.isInPickup)
-                GestureDetector(
-                  onTap: () async {
-                    _onCallPressed(_deliveryBloc.packageResult?.shop?.phone);
-                  },
-                  child: Container(
-                    margin: const EdgeInsets.only(
-                      right: AppDimensions.xSmallSpacing,
-                    ),
-                    height: AppDimensions.heightButton,
-                    width: AppDimensions.heightButton,
-                    padding: AppDimensions.smallPaddingAll,
-                    decoration: BoxDecoration(
-                      border: Border.all(color: colorScheme.outline),
-                      borderRadius: AppDimensions.smallBorderRadius,
-                      color: colorScheme.surface,
-                    ),
-                    child: SvgPicture.asset(
-                      ImagePath.iconCall,
-                      colorFilter: ColorFilter.mode(
-                        colorScheme.onSurface,
-                        BlendMode.srcIn,
-                      ),
-                    ),
-                  ),
-                ),
+              // if (_deliveryBloc.packageStatus.isInPickup)
+              //   GestureDetector(
+              //     onTap: () async {
+              //       _onCallPressed(_deliveryBloc.packageResult?.shop?.phone);
+              //     },
+              //     child: Container(
+              //       margin: const EdgeInsets.only(
+              //         right: AppDimensions.xSmallSpacing,
+              //       ),
+              //       height: AppDimensions.heightButton,
+              //       width: AppDimensions.heightButton,
+              //       padding: AppDimensions.smallPaddingAll,
+              //       decoration: BoxDecoration(
+              //         border: Border.all(color: colorScheme.outline),
+              //         borderRadius: AppDimensions.smallBorderRadius,
+              //         color: colorScheme.surface,
+              //       ),
+              //       child: SvgPicture.asset(
+              //         ImagePath.iconCall,
+              //         colorFilter: ColorFilter.mode(
+              //           colorScheme.onSurface,
+              //           BlendMode.srcIn,
+              //         ),
+              //       ),
+              //     ),
+              //   ),
               Expanded(
                 child: CustomButton.primaryButton(
                   onPressed: _onConfirmArrived,
@@ -303,6 +330,14 @@ class _DeliveryInfoState extends State<_DeliveryInfo> {
     }
 
     _deliveryBloc.confirmArrived();
+  }
+
+  void _onDropPkg() {
+    CustomDialog.showQuestionDialog(
+      context,
+      message: "confirm_drop_pkg".tr(),
+      onPositiveTapped: _deliveryBloc.dropPkg,
+    );
   }
 }
 
