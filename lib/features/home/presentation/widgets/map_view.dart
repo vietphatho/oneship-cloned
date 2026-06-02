@@ -31,6 +31,7 @@ class _MapViewState extends State<MapView> {
   late CameraPosition _initialCamPos;
 
   Timer? _idleTimer;
+  bool? _lastIsDarkMode;
 
   void _enableTracking() {
     bool trackCameraPosition = _mapBloc.state.trackCameraPosition;
@@ -63,6 +64,20 @@ class _MapViewState extends State<MapView> {
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _loadMapStyleIfNeeded();
+  }
+
+  void _loadMapStyleIfNeeded() {
+    final isDarkMode = AppTheme.isDarkMode(context);
+    if (_lastIsDarkMode == isDarkMode) return;
+
+    _lastIsDarkMode = isDarkMode;
+    _mapBloc.loadMapStyle(isDarkMode: isDarkMode);
+  }
+
+  @override
   void dispose() {
     _idleTimer?.cancel();
     // _tspMapController.mapController?.dispose();
@@ -72,8 +87,6 @@ class _MapViewState extends State<MapView> {
 
   @override
   Widget build(BuildContext context) {
-    _mapBloc.loadMapStyle(isDarkMode: AppTheme.isDarkMode(context));
-
     return Listener(
       onPointerDown: (_) {
         _enableTracking();
@@ -103,6 +116,10 @@ class _MapViewState extends State<MapView> {
                   previous.trackCameraPosition != current.trackCameraPosition ||
                   previous.mapStyleAssets != current.mapStyleAssets,
           builder: (context, state) {
+            if (state.mapStyleAssets.isEmpty) {
+              return const SizedBox.expand();
+            }
+
             return VietmapGL(
               rotateGesturesEnabled: true,
               trackCameraPosition: state.trackCameraPosition,
