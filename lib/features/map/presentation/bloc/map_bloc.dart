@@ -53,7 +53,7 @@ class MapBloc extends Bloc<MapEvent, MapState> {
 
     String? env = dotenv.env[Constant.envKey];
 
-    late var styleAssets;
+    late final String styleAssets;
     if (env == Constant.prodEnv && event.isDarkStyle) {
       styleAssets = darkStyleSource;
     } else if (env == Constant.prodEnv && !event.isDarkStyle) {
@@ -64,6 +64,7 @@ class MapBloc extends Bloc<MapEvent, MapState> {
       styleAssets = lightStyleDevSource;
     }
 
+    if (state.mapStyleAssets == styleAssets) return;
     emit(state.copyWith(mapStyleAssets: styleAssets));
   }
 
@@ -145,9 +146,7 @@ class MapBloc extends Bloc<MapEvent, MapState> {
   }
 
   void loadMapStyle({bool isDarkMode = false}) {
-    if (isDarkMode) {
-      add(const LoadMapStyleEvent());
-    }
+    add(LoadMapStyleEvent(isDarkStyle: isDarkMode));
   }
 
   void updateTrackingCameraPosition({required bool isEnable}) {

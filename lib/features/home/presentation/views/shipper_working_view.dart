@@ -115,7 +115,7 @@ class _ShipperWorkingViewState extends State<ShipperWorkingView>
               child: Stack(
                 children: [
                   const RepaintBoundary(child: MapView()),
-                  if (_mapCtrl != null) const MyLocationPointer(),
+                  const MyLocationPointer(),
                   if (!_homeBloc.isSocketConnected)
                     LiquidGlassView(
                       opacity: 0,
